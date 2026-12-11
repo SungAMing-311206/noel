@@ -1,0 +1,3305 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Merry Christmas</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Be+Vietnam+Pro:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-top: #071224;
+      --bg-mid: #0d1f3c;
+      --bg-bot: #152d52;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Be Vietnam Pro', sans-serif;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 58%, var(--bg-bot) 100%);
+      color: #f8fafc;
+    }
+
+    .serif-title {
+      font-family: 'Playfair Display', Georgia, serif;
+    }
+
+    #bgCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    #treeCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 22;
+      pointer-events: auto;
+      cursor: pointer;
+    }
+
+    .snow-ground {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 17vh;
+      min-height: 95px;
+      max-height: 165px;
+      z-index: 6;
+      pointer-events: none;
+    }
+
+    .screen {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 30;
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.97);
+      transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+      padding: 1rem;
+    }
+
+    .screen.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: scale(1);
+    }
+
+    #screen2.active {
+      pointer-events: none;
+    }
+
+    .passcode-card {
+      background: rgba(22, 34, 52, 0.8);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+
+    .pin-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 9999px;
+      border: 1.5px solid rgba(255, 255, 255, 0.45);
+      background: transparent;
+      transition: all 0.2s ease;
+    }
+
+    .pin-dot.filled {
+      background: #4ade80;
+      border-color: #86efac;
+      box-shadow: 0 0 12px rgba(74, 222, 128, 0.85);
+      transform: scale(1.12);
+    }
+
+    .pin-dot.error {
+      background: #f87171;
+      border-color: #fca5a5;
+      box-shadow: 0 0 12px rgba(248, 113, 113, 0.9);
+    }
+
+    .key-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      color: #f8fafc;
+      font-weight: 600;
+      font-size: 1.15rem;
+      height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+
+    .key-btn:hover {
+      background: rgba(255, 255, 255, 0.18);
+      transform: translateY(-1px);
+    }
+
+    .key-btn:active {
+      transform: scale(0.93);
+      background: rgba(125, 211, 252, 0.3);
+    }
+
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-10px); }
+      40% { transform: translateX(10px); }
+      60% { transform: translateX(-7px); }
+      80% { transform: translateX(7px); }
+    }
+
+    .shake {
+      animation: shakeX 0.42s ease-in-out;
+    }
+
+    .greeting-card {
+      background: linear-gradient(145deg, rgba(16, 44, 42, 0.86) 0%, rgba(11, 32, 36, 0.92) 100%);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(110, 231, 183, 0.32);
+      box-shadow: 0 25px 65px rgba(0, 0, 0, 0.6), 0 0 40px rgba(16, 185, 129, 0.16);
+    }
+
+    /* Vintage Christmas Parchment Scroll Stage */
+    .scroll-stage {
+      position: relative;
+      width: min(94vw, 520px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transform: translateY(32px) scale(0.92);
+      transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .scroll-stage.appeared {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .parchment-container {
+      position: relative;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* Top wooden/rolled parchment rod */
+    .scroll-top-rod {
+      position: relative;
+      width: 104%;
+      height: 22px;
+      border-radius: 9999px;
+      background: linear-gradient(180deg, #f3d5a5 0%, #c89d66 45%, #8c6239 85%, #5c3d1e 100%);
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.55), inset 0 2px 3px rgba(255, 255, 255, 0.45);
+      z-index: 15;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 6px;
+    }
+
+    .scroll-top-rod::before,
+    .scroll-top-rod::after {
+      content: "";
+      width: 14px;
+      height: 28px;
+      border-radius: 6px;
+      background: linear-gradient(180deg, #92400e 0%, #451a03 100%);
+      border: 1px solid rgba(253, 224, 71, 0.35);
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Unrolling parchment paper sheet with aged tea/ink stains */
+    .parchment-sheet {
+      position: relative;
+      width: 95%;
+      height: 78px;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 16% 18%, rgba(120, 63, 18, 0.24) 0%, rgba(120, 63, 18, 0.08) 26%, transparent 48%),
+        radial-gradient(circle at 82% 28%, rgba(133, 77, 14, 0.22) 0%, rgba(133, 77, 14, 0.06) 22%, transparent 44%),
+        radial-gradient(circle at 28% 76%, rgba(92, 45, 12, 0.25) 0%, rgba(92, 45, 12, 0.07) 28%, transparent 52%),
+        radial-gradient(circle at 76% 84%, rgba(113, 63, 18, 0.28) 0%, rgba(113, 63, 18, 0.09) 24%, transparent 46%),
+        radial-gradient(circle at 52% 48%, rgba(254, 243, 199, 0.42) 0%, transparent 62%),
+        linear-gradient(180deg, #edd3a1 0%, #dfc086 48%, #cca463 100%);
+      border-left: 2px solid #8f5e2c;
+      border-right: 2px solid #8f5e2c;
+      box-shadow: inset 0 16px 26px -10px rgba(69, 26, 3, 0.68),
+                  inset 0 -18px 28px -10px rgba(69, 26, 3, 0.75),
+                  inset 14px 0 24px -12px rgba(92, 45, 12, 0.45),
+                  inset -14px 0 24px -12px rgba(92, 45, 12, 0.45),
+                  0 18px 40px rgba(0, 0, 0, 0.62);
+      color: #3b1706;
+      transition: height 0.12s ease-out;
+    }
+
+    .parchment-sheet::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        radial-gradient(rgba(74, 37, 17, 0.22) 1px, transparent 1.5px),
+        radial-gradient(rgba(120, 53, 15, 0.18) 1.5px, transparent 2px);
+      background-size: 38px 38px, 61px 61px;
+      background-position: 7px 13px, 24px 31px;
+      opacity: 0.72;
+      z-index: 2;
+    }
+
+    .parchment-sheet.smooth-anim {
+      transition: height 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Decorative vintage corner ornaments & top Santa badge */
+    .parchment-inner {
+      padding: 20px 24px 36px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .parchment-title {
+      font-family: 'Alex Brush', 'Cormorant Garamond', Georgia, serif;
+      color: #6b0f26;
+      font-size: 2.35rem;
+      line-height: 1.15;
+      letter-spacing: 0.02em;
+      text-shadow: 0 1px 0 rgba(255, 248, 220, 0.55);
+    }
+
+    .parchment-sheet {
+      scrollbar-width: none; /* Firefox */
+      -ms-overflow-style: none; /* IE/Edge */
+    }
+
+    .parchment-sheet::-webkit-scrollbar {
+      display: none; /* Chrome, Safari, Edge */
+    }
+
+    .parchment-line {
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 0.4s ease, transform 0.4s ease;
+      font-family: 'Alex Brush', 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      color: #3a1606;
+      font-weight: 500;
+      font-size: 1.48em;
+      letter-spacing: 0.02em;
+      line-height: 1.42;
+      text-shadow: 0 0.5px 0 rgba(58, 22, 6, 0.12);
+    }
+
+    .parchment-line.revealed {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Bottom rolled parchment cylinder that user drags UP (or down) to unroll */
+    .scroll-bottom-roller {
+      position: relative;
+      width: 105%;
+      height: 44px;
+      margin-top: -8px;
+      border-radius: 9999px;
+      background:
+        repeating-linear-gradient(
+          90deg,
+          rgba(185, 28, 28, 0.14) 0px,
+          rgba(185, 28, 28, 0.14) 18px,
+          rgba(21, 128, 61, 0.14) 18px,
+          rgba(21, 128, 61, 0.14) 36px,
+          transparent 36px,
+          transparent 54px
+        ),
+        linear-gradient(180deg, #fdf2d9 0%, #e7c288 38%, #b9884c 78%, #784b22 100%);
+      border: 1.5px solid #9a6b36;
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.65), inset 0 3px 6px rgba(255, 255, 255, 0.65);
+      z-index: 20;
+      cursor: grab;
+      touch-action: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .scroll-bottom-roller:hover {
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.72), 0 0 20px rgba(253, 224, 71, 0.4);
+    }
+
+    .scroll-bottom-roller.dragging {
+      cursor: grabbing;
+      transform: scale(1.02);
+    }
+
+    /* Twine string & bow tied around the scroll when rolled up */
+    .scroll-twine {
+      position: absolute;
+      top: -6px;
+      bottom: -6px;
+      left: 50%;
+      width: 16px;
+      transform: translateX(-50%);
+      pointer-events: none;
+      transition: opacity 0.4s ease, transform 0.4s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .scroll-twine::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-left: 3px solid #854d0e;
+      border-right: 3px solid #a16207;
+      border-radius: 4px;
+    }
+
+    .scroll-twine-bow {
+      position: relative;
+      background: #fef3c7;
+      color: #78350f;
+      border: 1px solid #b45309;
+      border-radius: 9999px;
+      padding: 2px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
+      animation: pulseBow 1.6s ease-in-out infinite;
+    }
+
+    @keyframes pulseBow {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+
+    .scroll-stage.unrolling .scroll-twine {
+      opacity: 0;
+      transform: translateX(-50%) scale(0.5);
+    }
+
+    .cursor-blink {
+      display: inline-block;
+      width: 2px;
+      height: 1.1em;
+      background-color: #fde68a;
+      margin-left: 3px;
+      vertical-align: middle;
+      animation: blink 0.85s infinite;
+    }
+
+    @keyframes blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    .glow-pill {
+      font-family: 'Playfair Display', Georgia, serif;
+      background: linear-gradient(180deg, #9f1239 0%, #7f1d1d 100%);
+      color: #fef3c7;
+      font-weight: 700;
+      border: 1.5px solid #d97706;
+      box-shadow: 0 6px 16px rgba(127, 29, 29, 0.42), inset 0 1px 0 rgba(254, 243, 199, 0.35);
+      transition: all 0.25s ease;
+    }
+
+    .glow-pill:hover {
+      transform: translateY(-2px) scale(1.04);
+      background: linear-gradient(180deg, #be123c 0%, #881337 100%);
+      box-shadow: 0 8px 22px rgba(136, 19, 55, 0.55), 0 0 14px rgba(217, 119, 6, 0.45);
+    }
+
+    .glow-pill:active {
+      transform: scale(0.97);
+    }
+
+    @keyframes heartLubDub {
+      0%, 100% {
+        transform: scale(1);
+        filter: drop-shadow(0 0 10px rgba(244, 114, 182, 0.2));
+      }
+      14% {
+        transform: scale(1.065);
+        filter: drop-shadow(0 0 22px rgba(244, 114, 182, 0.55));
+      }
+      28% {
+        transform: scale(1.01);
+        filter: drop-shadow(0 0 12px rgba(244, 114, 182, 0.25));
+      }
+      42% {
+        transform: scale(1.045);
+        filter: drop-shadow(0 0 18px rgba(244, 114, 182, 0.45));
+      }
+      65% {
+        transform: scale(1);
+        filter: drop-shadow(0 0 10px rgba(244, 114, 182, 0.2));
+      }
+    }
+
+    .heart-grid-container {
+      position: relative;
+      width: min(92vw, 560px);
+      height: min(76vh, 520px);
+      margin-bottom: 3vh;
+      transform-origin: center center;
+      will-change: transform, filter;
+    }
+
+    .heart-grid-container.beating {
+      animation: heartLubDub 1.45s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    }
+
+    .heart-grid-container.beating:hover {
+      animation-play-state: paused;
+    }
+
+    .heart-tile {
+      position: absolute;
+      border-radius: 7px;
+      overflow: hidden;
+      border: 2px solid rgba(255, 255, 255, 0.92);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45), 0 0 10px rgba(244, 114, 182, 0.25);
+      cursor: pointer;
+      opacity: 0;
+      --tilt-x: 0deg;
+      --tilt-y: 0deg;
+      transform: translate(-50%, -50%) scale(0.25);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease, box-shadow 0.25s ease, border-color 0.25s ease, filter 0.25s ease;
+      background: #1e293b;
+      z-index: 10;
+    }
+
+    .heart-tile::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        115deg,
+        transparent 20%,
+        rgba(255, 255, 255, 0.58) 48%,
+        rgba(253, 224, 71, 0.35) 54%,
+        transparent 78%
+      );
+      transform: translateX(-140%) skewX(-18deg);
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+
+    .heart-tile:hover::after {
+      transform: translateX(140%) skewX(-18deg);
+    }
+
+    .heart-grid-container:hover .heart-tile.revealed:not(:hover) {
+      filter: brightness(0.84);
+    }
+
+    .heart-tile.revealed {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    .heart-tile:hover {
+      transform: translate(-50%, -50%) perspective(420px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y)) scale(1.24) !important;
+      z-index: 40 !important;
+      border-color: #fde047;
+      filter: brightness(1.08) saturate(1.12);
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.72), 0 0 24px rgba(253, 224, 71, 0.85), 0 0 40px rgba(244, 114, 182, 0.55);
+    }
+
+    .heart-tile.center-featured {
+      border-radius: 14px;
+      border: 3px solid #ffffff;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.65), 0 0 28px rgba(244, 114, 182, 0.45);
+      z-index: 20;
+    }
+
+    .heart-tile.center-featured:hover {
+      transform: translate(-50%, -50%) perspective(520px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y)) scale(1.09) !important;
+      z-index: 45 !important;
+      border-color: #fde047;
+      filter: brightness(1.07) saturate(1.1);
+      box-shadow: 0 18px 38px rgba(0, 0, 0, 0.75), 0 0 30px rgba(253, 224, 71, 0.85), 0 0 48px rgba(244, 114, 182, 0.65);
+    }
+
+    .heart-tile img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: opacity 0.35s ease, transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .heart-tile:hover img {
+      transform: scale(1.1);
+    }
+
+    .heart-tile img.swapping {
+      opacity: 0.25;
+      transform: scale(0.97);
+    }
+
+    @keyframes floatPulse {
+      0%, 100% { transform: translateY(0) scale(1); opacity: 0.92; }
+      50% { transform: translateY(-4px) scale(1.03); opacity: 1; }
+    }
+
+    .tree-prompt {
+      animation: floatPulse 2s ease-in-out infinite;
+    }
+
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.4);
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.45);
+      border-radius: 9999px;
+    }
+      /* Particle Intro Canvas (plays first, then morphs seamlessly into passcode screen) */
+    #introCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 40;
+      background: transparent;
+      opacity: 1;
+      transition: opacity 0.22s ease-out;
+      pointer-events: auto;
+      cursor: pointer;
+    }
+
+    #introCanvas.fade-out {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Magical frost & sparkle emergence for passcode card */
+    #screen1 .passcode-card {
+      opacity: 0;
+      transform: scale(0.78) translateY(18px);
+      filter: blur(10px) brightness(1.35);
+      transition:
+        opacity 0.95s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 1.05s cubic-bezier(0.16, 1, 0.3, 1),
+        filter 1.05s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 1.2s ease;
+    }
+
+    #screen1 .passcode-card {
+      transition:
+        opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.65s cubic-bezier(0.16, 1, 0.3, 1),
+        filter 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.8s ease;
+    }
+
+    #screen1.active .passcode-card {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+      filter: blur(0px) brightness(1);
+      box-shadow:
+        0 24px 60px rgba(0, 0, 0, 0.55),
+        0 0 36px rgba(125, 211, 252, 0.22),
+        inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    }
+
+  </style>
+</head>
+<body>
+
+  <canvas id="bgCanvas"></canvas>
+  <canvas id="treeCanvas" class="hidden"></canvas>
+
+  <div class="snow-ground">
+    <svg viewBox="0 0 1440 220" preserveAspectRatio="none" class="w-full h-full block">
+      <path d="M0,95 C280,155 540,45 860,95 C1120,135 1300,70 1440,85 L1440,220 L0,220 Z" fill="#dbeafe" opacity="0.65"></path>
+      <path d="M0,115 C320,65 620,165 980,105 C1180,72 1330,115 1440,100 L1440,220 L0,220 Z" fill="#f8fafc"></path>
+    </svg>
+  </div>
+
+  <button id="musicToggleBtn" type="button"
+    class="fixed bottom-4 left-4 z-50 flex items-center gap-2 px-3.5 py-2 rounded-full bg-slate-900/75 hover:bg-slate-800/90 text-slate-100 text-xs sm:text-sm font-medium border border-white/15 shadow-lg backdrop-blur-md transition active:scale-95 cursor-pointer">
+    <span id="musicIcon" class="text-emerald-300 text-base">♪</span>
+    <span id="musicLabel">Bật Nhạc</span>
+  </button>
+
+  <div class="fixed top-4 left-4 z-50 flex items-center gap-2">
+    <button id="replayBtn" type="button" title="Xem lại từ đầu"
+      class="hidden items-center gap-1.5 px-3 py-2 rounded-full bg-slate-900/70 hover:bg-slate-800/90 text-slate-200 text-xs font-medium border border-white/15 shadow-lg backdrop-blur-md transition active:scale-95 cursor-pointer">
+      <span>↺</span>
+      <span>Xem lại</span>
+    </button>
+  </div>
+
+  <div class="fixed top-4 right-4 z-50 flex items-center gap-2">
+    <button id="openCustomizeBtn" type="button" title="Tùy chỉnh lời chúc & ảnh"
+      class="flex items-center gap-1.5 px-3 py-2 rounded-full bg-slate-900/70 hover:bg-slate-800/90 text-slate-200 text-xs font-medium border border-white/15 shadow-lg backdrop-blur-md transition active:scale-95 cursor-pointer">
+      <span class="text-amber-300">⚙</span>
+      <span>Tùy chỉnh</span>
+    </button>
+  </div>
+
+  <canvas id="introCanvas" title="Chạm để bỏ qua hiệu ứng mở đầu"></canvas>
+
+  <section id="screen1" class="screen">
+    <div id="passcodeCard" class="passcode-card w-full max-w-[310px] rounded-3xl p-6 text-center">
+      <div class="inline-flex items-center justify-center w-11 h-11 rounded-2xl bg-sky-400/15 border border-sky-300/25 mb-3 text-xl">
+        🎄
+      </div>
+      <h1 class="text-lg font-bold tracking-wide text-white mb-4">Nhập pass nha</h1>
+
+      <div id="pinDots" class="flex items-center justify-center gap-3.5 mb-2">
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+      </div>
+      <p id="passFeedback" class="text-xs text-rose-300 h-4 mb-3 font-medium transition-opacity opacity-0">
+        Sai mật khẩu rồi, thử lại nha!
+      </p>
+
+      <div class="grid grid-cols-3 gap-2.5">
+        <button type="button" class="key-btn" data-key="1">1</button>
+        <button type="button" class="key-btn" data-key="2">2</button>
+        <button type="button" class="key-btn" data-key="3">3</button>
+        <button type="button" class="key-btn" data-key="4">4</button>
+        <button type="button" class="key-btn" data-key="5">5</button>
+        <button type="button" class="key-btn" data-key="6">6</button>
+        <button type="button" class="key-btn" data-key="7">7</button>
+        <button type="button" class="key-btn" data-key="8">8</button>
+        <button type="button" class="key-btn" data-key="9">9</button>
+        <button type="button" class="key-btn text-sm text-slate-300" data-action="clear">C</button>
+        <button type="button" class="key-btn" data-key="0">0</button>
+        <button type="button" class="key-btn text-base text-slate-300" data-action="backspace" aria-label="Xóa">⌫</button>
+      </div>
+
+      <p id="passHintText" class="mt-4 text-[11px] text-slate-400/90">
+        Hôm nay là ngày gì ta
+      </p>
+    </div>
+  </section>
+
+  <section id="screen2" class="screen">
+    <div class="fixed bottom-[4.5vh] sm:bottom-[5.5vh] left-1/2 -translate-x-1/2 z-30 pointer-events-auto">
+      <button id="treePromptBtn" type="button"
+        class="tree-prompt px-5 py-2.5 rounded-full bg-slate-900/85 hover:bg-slate-900 text-amber-200 text-xs sm:text-sm font-semibold shadow-xl border border-amber-300/40 flex items-center gap-2 cursor-pointer">
+        <span>Chạm vào cây thông đi</span>
+        <span>✨</span>
+      </button>
+    </div>
+  </section>
+
+  <section id="screen3" class="screen">
+    <div id="scrollStage" class="scroll-stage">
+      <div class="parchment-container">
+        <!-- Trục cuộn phía trên -->
+        <div class="scroll-top-rod"></div>
+
+        <!-- Tờ giấy cổ điển mở dần theo độ kéo -->
+        <div id="parchmentSheet" class="parchment-sheet">
+          <div id="parchmentInner" class="parchment-inner relative z-10">
+            <h2 id="greetingTitleDisplay" class="parchment-title font-bold mb-3">
+              Chào Dương
+            </h2>
+
+            <div id="letterLinesContainer" class="w-full flex flex-col items-center space-y-1 text-xs sm:text-sm md:text-[15px]">
+            </div>
+
+            <div class="mt-5 flex justify-center">
+              <button id="nextToHeartBtn" type="button"
+                class="glow-pill opacity-0 pointer-events-none translate-y-2 px-8 py-2.5 rounded-full text-sm sm:text-base tracking-wide cursor-pointer">
+                Tiếp
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Cuộn giấy tròn phía dưới có dây thừng buộc: kéo lên (hoặc kéo mở) để nội dung hiện dần -->
+        <div id="scrollBottomRoller" class="scroll-bottom-roller" title="Kéo cuộn thư để mở nội dung">
+          <div id="scrollTwine" class="scroll-twine">
+            <span class="scroll-twine-bow">🎀 Kéo cuộn thư lên ↑</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="screen4" class="screen">
+    <div id="heartCollage" class="heart-grid-container" aria-label="Khung ảnh trái tim Giáng sinh"></div>
+  </section>
+
+  <div id="photoLightbox"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-md p-4">
+    <button id="closeLightboxBtn" type="button" aria-label="Đóng ảnh"
+      class="absolute top-5 right-5 w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white text-2xl flex items-center justify-center transition cursor-pointer">
+      &times;
+    </button>
+
+    <button id="prevPhotoBtn" type="button" aria-label="Ảnh trước"
+      class="absolute left-3 sm:left-8 w-11 h-11 rounded-full bg-white/15 hover:bg-white/30 text-white text-2xl flex items-center justify-center transition active:scale-90 cursor-pointer z-10">
+      &#8249;
+    </button>
+
+    <div class="relative max-w-[88vw] max-h-[80vh] flex flex-col items-center">
+      <div class="rounded-2xl overflow-hidden border-4 border-white/90 shadow-2xl bg-slate-900">
+        <img id="lightboxImg" src="" alt="Kỷ niệm Giáng sinh" class="max-w-[84vw] max-h-[70vh] object-contain block" />
+      </div>
+      <div id="lightboxCaption" class="mt-3 px-4 py-1 rounded-full bg-white/10 text-xs sm:text-sm text-pink-200 font-medium">
+        1 / 21
+      </div>
+    </div>
+
+    <button id="nextPhotoBtn" type="button" aria-label="Ảnh tiếp theo"
+      class="absolute right-3 sm:right-8 w-11 h-11 rounded-full bg-white/15 hover:bg-white/30 text-white text-2xl flex items-center justify-center transition active:scale-90 cursor-pointer z-10">
+      &#8250;
+    </button>
+  </div>
+
+  <div id="customizeModal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-md p-4">
+    <div class="bg-slate-900 border border-white/15 rounded-3xl w-full max-w-lg max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-white/10">
+        <h3 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+          <span>🎁</span>
+          <span>Tùy chỉnh quà Giáng sinh</span>
+        </h3>
+        <button id="closeCustomizeBtn" type="button"
+          class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-slate-200 flex items-center justify-center text-xl cursor-pointer">
+          &times;
+        </button>
+      </div>
+
+      <div class="p-6 overflow-y-auto custom-scroll space-y-4 text-sm">
+        <div>
+          <label class="block text-slate-300 font-medium mb-1">Mật khẩu mở khóa (4 chữ số)</label>
+          <input id="customPassInput" type="text" maxlength="4" inputmode="numeric" pattern="[0-9]*"
+            class="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-white/15 text-white focus:outline-none focus:border-emerald-400"
+            placeholder="Mặc định: 2412" />
+        </div>
+
+        <div>
+          <label class="block text-slate-300 font-medium mb-1">Tiêu đề thiệp chúc</label>
+          <input id="customTitleInput" type="text"
+            class="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-white/15 text-white focus:outline-none focus:border-emerald-400"
+            placeholder="Chào Dương" />
+        </div>
+
+        <div>
+          <label class="block text-slate-300 font-medium mb-1">Lời chúc Giáng sinh (hiệu ứng đánh máy)</label>
+          <textarea id="customMsgInput" rows="4"
+            class="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-white/15 text-white focus:outline-none focus:border-emerald-400 leading-relaxed"
+            placeholder="Nhập lời chúc của bạn..."></textarea>
+        </div>
+
+        <div>
+          <label class="block text-slate-300 font-medium mb-1">Tải ảnh của bạn lên khung trái tim (chọn nhiều ảnh)</label>
+          <input id="customPhotosInput" type="file" accept="image/*" multiple
+            class="w-full text-xs text-slate-300 file:mr-3 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-emerald-500/20 file:text-emerald-300 hover:file:bg-emerald-500/30 cursor-pointer" />
+          <p id="photoUploadStatus" class="text-xs text-slate-400 mt-1.5">
+            Đang dùng bộ ảnh từ thư mục images/ (td1.jpg – td20.jpg). Bạn có thể thay ảnh trong thư mục hoặc chọn ảnh mới tại đây!
+          </p>
+        </div>
+      </div>
+
+      <div class="px-6 py-4 border-t border-white/10 flex items-center justify-between gap-3 bg-slate-900/90">
+        <button id="resetDefaultBtn" type="button"
+          class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-slate-300 text-xs font-medium cursor-pointer">
+          Khôi phục mặc định
+        </button>
+        <button id="saveCustomizeBtn" type="button"
+          class="px-5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-bold shadow-lg cursor-pointer">
+          Lưu & Áp dụng
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const DEFAULT_CONFIG = {
+        passcode: "2412",
+        greetingTitle: "Chào Dương",
+        greetingMessage:
+          "Giáng sinh đến rồi, tớ chúc cậu có một mùa Noel thật vui vẻ, ấm áp và ngập tràn hạnh phúc nhé! Mong rằng mọi điều tốt đẹp nhất sẽ đến với cậu, những muộn phiền và áp lực sẽ dần qua đi, nhường chỗ cho thật nhiều niềm vui và tiếng cười. Chúc cậu luôn mạnh khỏe, học tập thật tốt và đạt được những điều mình mong muốn. Cảm ơn cậu vì đã xuất hiện và trở thành một phần trong những kỷ niệm đẹp của tớ, từ giờ và cả về sau này. Mong rằng chúng ta sẽ còn cùng nhau tạo nên thật nhiều kỷ niệm đẹp nữa nhé. Merry Christmas! 🎄 ❤️",
+        customImages: []
+      };
+
+      const ALL_PROJECT_PHOTOS = Array.from({ length: 20 }, (_, idx) => `images/td${idx + 1}.jpg`);
+      const CENTER_PHOTOS = [...ALL_PROJECT_PHOTOS];
+      const BORDER_PHOTOS = Array.from({ length: 19 }, (_, idx) => `images/td${idx + 1}.jpg`);
+      let centerCycleTimer = null;
+      let centerSlideIdx = 0;
+
+      function loadConfig() {
+        try {
+          const saved = localStorage.getItem("noel_gift_config_v5");
+          if (saved) {
+            const parsed = JSON.parse(saved);
+            return {
+              passcode: typeof parsed.passcode === "string" && parsed.passcode.length === 4 ? parsed.passcode : DEFAULT_CONFIG.passcode,
+              greetingTitle: parsed.greetingTitle || DEFAULT_CONFIG.greetingTitle,
+              greetingMessage: parsed.greetingMessage || DEFAULT_CONFIG.greetingMessage,
+              customImages: Array.isArray(parsed.customImages) ? parsed.customImages : []
+            };
+          }
+        } catch (err) {
+          console.warn("Không thể đọc localStorage:", err);
+        }
+        return { ...DEFAULT_CONFIG };
+      }
+
+      let appConfig = loadConfig();
+
+      class ChristmasMusicBox {
+        constructor() {
+          this.ctx = null;
+          this.isPlaying = false;
+          this.timer = null;
+          this.noteIndex = 0;
+
+          this.melody = [
+            [329.63, 280], [329.63, 280], [329.63, 560],
+            [329.63, 280], [329.63, 280], [329.63, 560],
+            [329.63, 280], [392.00, 280], [261.63, 400], [293.66, 160], [329.63, 950],
+            [349.23, 280], [349.23, 280], [349.23, 420], [349.23, 160],
+            [349.23, 280], [329.63, 280], [329.63, 280], [329.63, 140], [329.63, 140],
+            [329.63, 280], [293.66, 280], [293.66, 280], [329.63, 280], [293.66, 560], [392.00, 560],
+            [329.63, 280], [329.63, 280], [329.63, 560],
+            [329.63, 280], [329.63, 280], [329.63, 560],
+            [329.63, 280], [392.00, 280], [261.63, 400], [293.66, 160], [329.63, 950],
+            [349.23, 280], [349.23, 280], [349.23, 420], [349.23, 160],
+            [349.23, 280], [329.63, 280], [329.63, 280], [329.63, 140], [329.63, 140],
+            [392.00, 280], [392.00, 280], [349.23, 280], [293.66, 280], [261.63, 950]
+          ];
+        }
+
+        playBellNote(freq, durationMs) {
+          if (!this.ctx || !this.isPlaying) return;
+          try {
+            const now = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            const overtone = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(freq * 2, now);
+
+            overtone.type = "triangle";
+            overtone.frequency.setValueAtTime(freq * 4, now);
+
+            const overtoneGain = this.ctx.createGain();
+            overtoneGain.gain.setValueAtTime(0.03, now);
+            overtoneGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.35);
+
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.linearRampToValueAtTime(0.09, now + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + Math.max(0.5, durationMs / 1000 + 0.35));
+
+            osc.connect(gain);
+            overtone.connect(overtoneGain);
+            overtoneGain.connect(gain);
+            gain.connect(this.ctx.destination);
+
+            osc.start(now);
+            overtone.start(now);
+            osc.stop(now + durationMs / 1000 + 0.45);
+            overtone.stop(now + durationMs / 1000 + 0.45);
+          } catch (e) {}
+        }
+
+        scheduleNext() {
+          if (!this.isPlaying) return;
+          const [freq, dur] = this.melody[this.noteIndex % this.melody.length];
+          this.playBellNote(freq, dur);
+          this.noteIndex++;
+          this.timer = setTimeout(() => this.scheduleNext(), dur);
+        }
+
+        start() {
+          try {
+            if (!this.ctx) {
+              const AudioCtx = window.AudioContext || window.webkitAudioContext;
+              if (!AudioCtx) return;
+              this.ctx = new AudioCtx();
+            }
+            if (this.ctx.state === "suspended") {
+              this.ctx.resume();
+            }
+            if (this.isPlaying) return;
+            this.isPlaying = true;
+            updateMusicButtonUI(true);
+            this.scheduleNext();
+          } catch (err) {}
+        }
+
+        stop() {
+          this.isPlaying = false;
+          if (this.timer) {
+            clearTimeout(this.timer);
+            this.timer = null;
+          }
+          updateMusicButtonUI(false);
+        }
+
+        toggle() {
+          if (this.isPlaying) this.stop();
+          else this.start();
+        }
+      }
+
+      const musicBox = new ChristmasMusicBox();
+      const musicToggleBtn = document.getElementById("musicToggleBtn");
+      const musicLabel = document.getElementById("musicLabel");
+
+      function updateMusicButtonUI(playing) {
+        musicLabel.textContent = playing ? "Tắt Nhạc" : "Bật Nhạc";
+      }
+
+      musicToggleBtn.addEventListener("click", () => musicBox.toggle());
+
+      const bgCanvas = document.getElementById("bgCanvas");
+      const bgCtx = bgCanvas.getContext("2d");
+
+      let stars = [];
+      let snowflakes = [];
+      let butterflies = [];
+      let showButterflies = false;
+      let santaParticleGroup = null;
+      let snowmanParticleGroup = null;
+
+      function initBackgroundElements() {
+        const w = (bgCanvas.width = window.innerWidth);
+        const h = (bgCanvas.height = window.innerHeight);
+
+        const starCount = Math.min(130, Math.floor((w * h) / 9000));
+        stars = Array.from({ length: starCount }, () => ({
+          x: Math.random() * w,
+          y: Math.random() * (h * 0.82),
+          r: Math.random() * 1.6 + 0.5,
+          phase: Math.random() * Math.PI * 2,
+          speed: 0.015 + Math.random() * 0.03
+        }));
+
+        const snowCount = Math.min(115, Math.floor((w * h) / 10000));
+        snowflakes = Array.from({ length: snowCount }, () => ({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: Math.random() * 2.5 + 1.0,
+          vy: 0.45 + Math.random() * 1.15,
+          vx: (Math.random() - 0.5) * 0.4,
+          swayPhase: Math.random() * Math.PI * 2,
+          alpha: 0.45 + Math.random() * 0.5
+        }));
+
+        // Particle-cloud butterflies built purely from glowing sparkles (matching the Christmas tree style)
+        function createButterflyParticles(palette) {
+          const pts = [];
+
+          // Helper to sample points along a cubic bezier curve
+          function addBezierDots(p0, p1, p2, p3, count, sizeBase, colors, isWing = true) {
+            for (let i = 0; i <= count; i++) {
+              const t = i / count;
+              const mt = 1 - t;
+              const x = mt * mt * mt * p0[0] + 3 * mt * mt * t * p1[0] + 3 * mt * t * t * p2[0] + t * t * t * p3[0];
+              const y = mt * mt * mt * p0[1] + 3 * mt * mt * t * p1[1] + 3 * mt * t * t * p2[1] + t * t * t * p3[1];
+              pts.push({
+                x: x + (Math.random() - 0.5) * 0.9,
+                y: y + (Math.random() - 0.5) * 0.9,
+                r: sizeBase * (0.75 + Math.random() * 0.55),
+                color: colors[i % colors.length],
+                phase: Math.random() * Math.PI * 2,
+                speed: 0.04 + Math.random() * 0.05,
+                isWing
+              });
+            }
+          }
+
+          // Upper wing outer rim (dense luminous dots)
+          addBezierDots([1.5, -2], [11, -25], [34, -26], [31, -6], 34, 1.45, palette.rim, true);
+          addBezierDots([31, -6], [28, 5], [13, 5], [1.5, 1], 24, 1.35, palette.rim, true);
+
+          // Upper wing inner filigree loop & delicate veins (fine sparkling dust)
+          addBezierDots([3.5, -1.5], [12, -17], [25, -17], [24, -6], 20, 1.05, palette.inner, true);
+          addBezierDots([24, -6], [22, 1], [11, 2], [3.5, 0], 15, 1.0, palette.inner, true);
+          addBezierDots([2.5, -1], [15, -11], [23, -12], [28, -12], 14, 0.95, palette.inner, true);
+          addBezierDots([2.5, -0.5], [14, -5], [21, -4], [27, -3], 13, 0.95, palette.inner, true);
+
+          // Lower rounded wing outer rim
+          addBezierDots([1.5, 1], [14, 3], [23, 15], [14, 23], 24, 1.4, palette.rim, true);
+          addBezierDots([14, 23], [6, 27], [1.5, 15], [1.5, 3], 18, 1.3, palette.rim, true);
+
+          // Lower wing inner filigree loop
+          addBezierDots([3, 2.5], [11, 5], [16, 13], [11, 18], 14, 1.0, palette.inner, true);
+          addBezierDots([11, 18], [6, 20], [3, 12], [3, 4], 12, 0.95, palette.inner, true);
+
+          // Scattered stardust inside wings
+          for (let s = 0; s < 16; s++) {
+            const upper = s < 10;
+            const wx = upper ? (6 + Math.random() * 20) : (4 + Math.random() * 12);
+            const wy = upper ? (-16 + Math.random() * 16) : (4 + Math.random() * 14);
+            pts.push({
+              x: wx,
+              y: wy,
+              r: 0.75 + Math.random() * 0.75,
+              color: palette.inner[s % palette.inner.length],
+              phase: Math.random() * Math.PI * 2,
+              speed: 0.05 + Math.random() * 0.06,
+              isWing: true
+            });
+          }
+
+          return pts;
+        }
+
+        const butterflyPalettes = [
+          { rim: ["#ffffff", "#e0f2fe", "#bae6fd"], inner: ["#7dd3fc", "#ffffff", "#fde047"], body: "#ffffff" },
+          { rim: ["#ffffff", "#fef3c7", "#fde68a"], inner: ["#fcd34d", "#ffffff", "#f472b6"], body: "#fef9c3" },
+          { rim: ["#ffffff", "#fce7f3", "#fbcfe8"], inner: ["#f9a8d4", "#ffffff", "#bae6fd"], body: "#ffffff" },
+          { rim: ["#ffffff", "#e2e8f0", "#cbd5e1"], inner: ["#bae6fd", "#fef08a", "#ffffff"], body: "#f8fafc" }
+        ];
+
+        const presetPositions = [
+          { bx: 0.16, by: 0.24, sc: 1.08 },
+          { bx: 0.18, by: 0.56, sc: 0.88 },
+          { bx: 0.58, by: 0.25, sc: 1.15 },
+          { bx: 0.76, by: 0.42, sc: 0.92 },
+          { bx: 0.87, by: 0.37, sc: 1.06 },
+          { bx: 0.34, by: 0.20, sc: 0.82 },
+          { bx: 0.82, by: 0.62, sc: 0.85 }
+        ];
+
+        butterflies = presetPositions.map((pos, idx) => {
+          const pal = butterflyPalettes[idx % butterflyPalettes.length];
+          return {
+            x: w * pos.bx,
+            y: h * pos.by,
+            baseX: w * pos.bx,
+            baseY: h * pos.by,
+            orbitRx: 26 + (idx % 3) * 16,
+            orbitRy: 18 + (idx % 2) * 14,
+            orbitSpeed: (0.009 + (idx % 4) * 0.0025) * (idx % 2 === 0 ? 1 : -1),
+            orbitPhase: idx * 1.15,
+            flapPhase: idx * 0.9,
+            flapSpeed: 0.11 + (idx % 3) * 0.025,
+            scale: pos.sc * Math.max(0.88, Math.min(1.28, w / 1080)),
+            palette: pal,
+            wingDots: createButterflyParticles(pal),
+            trail: []
+          };
+        });
+
+        buildDistantSantaAndSnowman(w, h);
+      }
+
+      function sampleShapeParticles(drawFn, count, colors, scaleX, scaleY, phaseOffset = 0, step = 1, jitterRatio = 0.0035) {
+        const off = document.createElement("canvas");
+        off.width = 360;
+        off.height = 200;
+        const octx = off.getContext("2d");
+        octx.fillStyle = "#ffffff";
+        octx.strokeStyle = "#ffffff";
+        drawFn(octx);
+
+        const imgData = octx.getImageData(0, 0, off.width, off.height).data;
+        const pts = [];
+        for (let y = 0; y < off.height; y += step) {
+          for (let x = 0; x < off.width; x += step) {
+            if (imgData[(y * off.width + x) * 4 + 3] > 100) {
+              pts.push({
+                nx: (x - off.width * 0.5) / off.width,
+                ny: (y - off.height * 0.5) / off.height
+              });
+            }
+          }
+        }
+
+        const particles = [];
+        for (let i = 0; i < count; i++) {
+          const basePt = pts.length ? pts[i % pts.length] : { nx: 0, ny: 0 };
+          const jitterX = (Math.random() - 0.5) * jitterRatio;
+          const jitterY = (Math.random() - 0.5) * jitterRatio;
+          particles.push({
+            x: (basePt.nx + jitterX) * scaleX,
+            y: (basePt.ny + jitterY) * scaleY,
+            r: 1.55 + Math.random() * 1.45,
+            color: colors[i % colors.length],
+            phase: Math.random() * Math.PI * 2 + phaseOffset,
+            speed: 0.025 + Math.random() * 0.035
+          });
+        }
+        return particles;
+      }
+
+      function buildDistantSantaAndSnowman(w, h) {
+        const santaScale = Math.max(0.95, Math.min(1.35, w / 1150));
+        santaParticleGroup = {
+          x: w * 0.22,
+          y: h * 0.18,
+          baseY: h * 0.18,
+          vx: 0.42 * santaScale,
+          scale: santaScale,
+          wavePhase: 0,
+          stepPhase: 0
+        };
+
+        // Người tuyết cao đúng 1/3 chiều cao cây thông, đứng rõ ràng bên phải cây thông trên mặt tuyết
+        const treeTotalH = Math.min(h * 0.72, w * 0.88, 560);
+        const snowLineY = h * 0.835;
+        const treeMaxR = treeTotalH * 0.36;
+        const snowmanH = treeTotalH / 3;
+        const snowmanW = snowmanH * 0.78;
+
+        const offsetFromCenter = Math.min(w * 0.28, treeMaxR + snowmanW * 0.55 + 28);
+        const snowmanX = Math.min(w - snowmanW * 0.7 - 20, w * 0.5 + offsetFromCenter);
+        const snowmanY = snowLineY - snowmanH;
+
+        snowmanParticleGroup = {
+          x: snowmanX,
+          y: snowmanY,
+          height: snowmanH,
+          swayPhase: 0
+        };
+      }
+
+      function drawCrispSnowman(ctx, group) {
+        if (!group) return;
+
+        group.swayPhase += 0.025;
+        const swayAngle = Math.sin(group.swayPhase) * 0.03;
+        const h = group.height;
+        const s = h / 120; // chuẩn hóa theo chiều cao 120px
+
+        ctx.save();
+        // Neo chân người tuyết ngay tại mặt tuyết (group.x, group.y + h)
+        ctx.translate(group.x, group.y + h);
+        ctx.rotate(swayAngle);
+        ctx.scale(s, s);
+
+        ctx.shadowBlur = 14;
+        ctx.shadowColor = "rgba(186, 230, 253, 0.55)";
+
+        // Bóng đổ nhẹ dưới chân trên nền tuyết
+        ctx.fillStyle = "rgba(148, 163, 184, 0.35)";
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 32, 6, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Thân dưới (lớn nhất)
+        const bodyGrad = ctx.createRadialGradient(-8, -24, 4, 0, -22, 32);
+        bodyGrad.addColorStop(0, "#ffffff");
+        bodyGrad.addColorStop(1, "#cbd5e1");
+        ctx.fillStyle = bodyGrad;
+        ctx.beginPath();
+        ctx.arc(0, -22, 28, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Thân giữa
+        ctx.fillStyle = bodyGrad;
+        ctx.beginPath();
+        ctx.arc(0, -56, 21, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Đầu người tuyết
+        ctx.fillStyle = "#f8fafc";
+        ctx.beginPath();
+        ctx.arc(0, -84, 15.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Mắt & mũi cà rốt
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = "#0f172a";
+        ctx.beginPath();
+        ctx.arc(-5, -87, 2.1, 0, Math.PI * 2);
+        ctx.arc(5, -87, 2.1, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#f97316";
+        ctx.beginPath();
+        ctx.moveTo(0, -83);
+        ctx.lineTo(13, -80);
+        ctx.lineTo(0, -77);
+        ctx.closePath();
+        ctx.fill();
+
+        // Nụ cười chấm nhỏ
+        ctx.fillStyle = "#334155";
+        [-5, -2, 2, 5].forEach((mx, idx) => {
+          const my = -75 + (idx === 1 || idx === 2 ? 2.2 : 0.8);
+          ctx.beginPath();
+          ctx.arc(mx, my, 1.3, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        // Cúc áo trên thân giữa
+        ctx.fillStyle = "#1e293b";
+        ctx.beginPath();
+        ctx.arc(0, -63, 2.4, 0, Math.PI * 2);
+        ctx.arc(0, -54, 2.4, 0, Math.PI * 2);
+        ctx.arc(0, -45, 2.4, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Khăn quàng cổ đỏ + đuôi khăn
+        ctx.fillStyle = "#ef4444";
+        ctx.beginPath();
+        ctx.roundRect(-17, -72, 34, 7, 3.5);
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.roundRect(7, -68, 7, 18, 3);
+        ctx.fill();
+
+        // Mũ chóp đen viền đỏ
+        ctx.fillStyle = "#1e293b";
+        ctx.beginPath();
+        ctx.roundRect(-21, -100, 42, 5.5, 2.5);
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.roundRect(-12, -119, 24, 20, 3);
+        ctx.fill();
+
+        ctx.fillStyle = "#ef4444";
+        ctx.fillRect(-12, -104, 24, 4);
+
+        // Hai cánh tay gỗ
+        ctx.strokeStyle = "#78350f";
+        ctx.lineWidth = 3.2;
+        ctx.lineCap = "round";
+
+        // Tay trái
+        ctx.beginPath();
+        ctx.moveTo(-20, -58);
+        ctx.lineTo(-42, -72);
+        ctx.moveTo(-34, -67);
+        ctx.lineTo(-39, -78);
+        ctx.stroke();
+
+        // Tay phải
+        ctx.beginPath();
+        ctx.moveTo(20, -58);
+        ctx.lineTo(42, -72);
+        ctx.moveTo(34, -67);
+        ctx.lineTo(39, -78);
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      let lastBgFrameTime = performance.now();
+      function drawCrispSantaAndReindeer(ctx, group, dtFactor = 1) {
+        if (!group) return;
+
+        group.x += group.vx * dtFactor;
+        group.wavePhase += 0.022 * dtFactor;
+        group.stepPhase += 0.14 * dtFactor;
+        group.y = group.baseY + Math.sin(group.wavePhase) * 11;
+
+        if (group.x > ctx.canvas.width + 160) {
+          group.x = -160;
+        }
+
+        const legSwing = Math.sin(group.stepPhase) * 5.5;
+        const backSwing = -legSwing;
+
+        ctx.save();
+        ctx.translate(group.x, group.y);
+        ctx.scale(group.scale, group.scale);
+
+        // Vệt sao lấp lánh nhẹ phía sau xe
+        for (let i = 1; i <= 5; i++) {
+          const tx = -78 - i * 16;
+          const ty = 12 + Math.sin(group.wavePhase + i * 0.9) * 5;
+          ctx.save();
+          ctx.globalAlpha = Math.max(0.12, 0.62 - i * 0.11);
+          ctx.fillStyle = i % 2 === 0 ? "#fde047" : "#bae6fd";
+          ctx.beginPath();
+          ctx.arc(tx, ty, Math.max(1.2, 3.2 - i * 0.4), 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Dây cương nối xe trượt tuyết và tuần lộc
+        ctx.strokeStyle = "#fde68a";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(22, 10);
+        ctx.lineTo(74, -4);
+        ctx.moveTo(24, 14);
+        ctx.lineTo(76, 1);
+        ctx.stroke();
+
+        // Xe trượt tuyết
+        ctx.save();
+        ctx.shadowBlur = 12;
+        ctx.shadowColor = "rgba(251, 113, 133, 0.55)";
+
+        // Thanh trượt cong phía dưới
+        ctx.strokeStyle = "#fde047";
+        ctx.lineWidth = 3;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(-58, 28);
+        ctx.lineTo(14, 28);
+        ctx.quadraticCurveTo(26, 28, 30, 18);
+        ctx.stroke();
+
+        // Chân đỡ thanh trượt
+        ctx.beginPath();
+        ctx.moveTo(-36, 20);
+        ctx.lineTo(-36, 28);
+        ctx.moveTo(-4, 20);
+        ctx.lineTo(-4, 28);
+        ctx.stroke();
+
+        // Thân xe đỏ viền vàng
+        const sleighGrad = ctx.createLinearGradient(-48, 0, 22, 22);
+        sleighGrad.addColorStop(0, "#e11d48");
+        sleighGrad.addColorStop(1, "#be123c");
+        ctx.fillStyle = sleighGrad;
+        ctx.strokeStyle = "#fde047";
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(-52, 2);
+        ctx.lineTo(20, 2);
+        ctx.quadraticCurveTo(26, 12, 14, 20);
+        ctx.lineTo(-40, 20);
+        ctx.quadraticCurveTo(-50, 14, -52, 2);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Túi quà sau xe
+        ctx.fillStyle = "#f59e0b";
+        ctx.beginPath();
+        ctx.arc(-34, -2, 11, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Ông già Noel ngồi trên xe
+        // Áo khoác đỏ + viền trắng
+        ctx.fillStyle = "#ef4444";
+        ctx.beginPath();
+        ctx.roundRect(-18, -14, 22, 18, 6);
+        ctx.fill();
+
+        // Thắt lưng đen & khóa vàng
+        ctx.fillStyle = "#1e293b";
+        ctx.fillRect(-18, -4, 22, 4);
+        ctx.fillStyle = "#fde047";
+        ctx.fillRect(-9, -4.5, 5, 5);
+
+        // Đầu & râu trắng
+        ctx.fillStyle = "#fed7aa";
+        ctx.beginPath();
+        ctx.arc(-6, -21, 7.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.arc(-3, -18, 7, -0.2, Math.PI * 0.95);
+        ctx.fill();
+
+        // Mũ Noel
+        ctx.fillStyle = "#dc2626";
+        ctx.beginPath();
+        ctx.moveTo(-14, -24);
+        ctx.lineTo(-4, -39);
+        ctx.lineTo(6, -24);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(-14, -26, 19, 4);
+        ctx.beginPath();
+        ctx.arc(-3, -39, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // Tuần lộc kéo xe
+        ctx.save();
+        ctx.shadowBlur = 12;
+        ctx.shadowColor = "rgba(253, 224, 71, 0.45)";
+
+        // 4 chân tuần lộc chuyển động
+        ctx.strokeStyle = "#92400e";
+        ctx.lineWidth = 3.2;
+        ctx.lineCap = "round";
+
+        ctx.beginPath();
+        ctx.moveTo(64, 14);
+        ctx.lineTo(62 + backSwing, 28);
+        ctx.moveTo(70, 14);
+        ctx.lineTo(72 + legSwing, 28);
+        ctx.moveTo(84, 13);
+        ctx.lineTo(82 + legSwing, 28);
+        ctx.moveTo(90, 13);
+        ctx.lineTo(92 + backSwing, 28);
+        ctx.stroke();
+
+        // Thân tuần lộc
+        ctx.fillStyle = "#b45309";
+        ctx.beginPath();
+        ctx.ellipse(78, 8, 16, 9.5, -0.06, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Đuôi nhỏ
+        ctx.fillStyle = "#fef3c7";
+        ctx.beginPath();
+        ctx.arc(61, 6, 3, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Cổ & đầu tuần lộc
+        ctx.fillStyle = "#b45309";
+        ctx.beginPath();
+        ctx.moveTo(88, 3);
+        ctx.lineTo(97, -14);
+        ctx.lineTo(106, -11);
+        ctx.lineTo(95, 10);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.ellipse(104, -13, 8.5, 6.5, -0.15, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Mũi đỏ Rudolph phát sáng
+        ctx.fillStyle = "#f43f5e";
+        ctx.shadowBlur = 10;
+        ctx.shadowColor = "#fb7185";
+        ctx.beginPath();
+        ctx.arc(112.5, -13.5, 3, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Mắt tuần lộc
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = "#0f172a";
+        ctx.beginPath();
+        ctx.arc(103, -15.5, 1.6, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Gạc tuần lộc
+        ctx.strokeStyle = "#fde68a";
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(99, -18);
+        ctx.lineTo(95, -31);
+        ctx.moveTo(97, -24);
+        ctx.lineTo(90, -29);
+        ctx.moveTo(98, -26);
+        ctx.lineTo(103, -32);
+
+        ctx.moveTo(104, -18);
+        ctx.lineTo(107, -31);
+        ctx.moveTo(105.5, -24);
+        ctx.lineTo(113, -29);
+        ctx.stroke();
+
+        ctx.restore();
+        ctx.restore();
+      }
+
+      function drawParticleConstellation(ctx, group, isSanta) {
+        if (!group) return;
+
+        if (isSanta) {
+          group.x += group.vx;
+          group.wavePhase += 0.02;
+          group.y = group.baseY + Math.sin(group.wavePhase) * 12;
+          if (group.x > ctx.canvas.width + 140) {
+            group.x = -140;
+          }
+        } else {
+          group.swayPhase += 0.025;
+        }
+
+        const bobY = isSanta ? 0 : Math.sin(group.swayPhase) * 2.5;
+
+        ctx.save();
+        ctx.translate(group.x, group.y + bobY);
+
+        for (const p of group.particles) {
+          p.phase += p.speed;
+          const twinkle = 0.78 + 0.22 * (0.5 + 0.5 * Math.sin(p.phase));
+          const alpha = isSanta ? twinkle * 0.95 : twinkle * 1.0;
+
+          ctx.globalAlpha = Math.max(0.45, Math.min(1, alpha));
+          ctx.fillStyle = p.color;
+          ctx.shadowBlur = isSanta ? 10 : 12;
+          ctx.shadowColor = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.restore();
+      }
+
+      function drawGlowingButterfly(ctx, b) {
+        b.orbitPhase += b.orbitSpeed;
+        b.flapPhase += b.flapSpeed;
+
+        const targetX = b.baseX + Math.cos(b.orbitPhase) * b.orbitRx;
+        const targetY = b.baseY + Math.sin(b.orbitPhase * 1.35) * b.orbitRy;
+        const dx = targetX - b.x;
+        const dy = targetY - b.y;
+        b.x += dx * 0.045;
+        b.y += dy * 0.045;
+
+        // Leave occasional stardust trail behind the butterfly
+        if (Math.random() < 0.35) {
+          b.trail.push({
+            x: b.x + (Math.random() - 0.5) * 10,
+            y: b.y + (Math.random() - 0.5) * 10,
+            r: 0.9 + Math.random() * 1.1,
+            alpha: 0.85,
+            color: b.palette.rim[Math.floor(Math.random() * b.palette.rim.length)]
+          });
+          if (b.trail.length > 18) b.trail.shift();
+        }
+
+        // Draw fading stardust trail
+        for (let t = b.trail.length - 1; t >= 0; t--) {
+          const tp = b.trail[t];
+          tp.alpha -= 0.025;
+          tp.y += 0.15;
+          if (tp.alpha <= 0.02) {
+            b.trail.splice(t, 1);
+            continue;
+          }
+          ctx.save();
+          ctx.globalAlpha = tp.alpha;
+          ctx.fillStyle = tp.color;
+          ctx.shadowBlur = 7;
+          ctx.shadowColor = tp.color;
+          ctx.beginPath();
+          ctx.arc(tp.x, tp.y, tp.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        const tilt = Math.sin(b.orbitPhase) * 0.15 + dx * 0.02;
+        const flap = 0.5 + (0.5 + 0.5 * Math.sin(b.flapPhase)) * 0.5;
+
+        ctx.save();
+        ctx.translate(b.x, b.y);
+        ctx.rotate(tilt);
+        ctx.scale(b.scale, b.scale);
+
+        // Render both wings purely from twinkling luminous dots (like the Christmas tree)
+        for (let d = 0; d < b.wingDots.length; d++) {
+          const p = b.wingDots[d];
+          p.phase += p.speed;
+          const twinkle = 0.52 + 0.48 * (0.5 + 0.5 * Math.sin(p.phase));
+          const px = p.x * flap;
+          const py = p.y;
+
+          ctx.globalAlpha = twinkle;
+          ctx.fillStyle = p.color;
+          ctx.shadowBlur = 8;
+          ctx.shadowColor = p.color;
+
+          // Right wing dot
+          ctx.beginPath();
+          ctx.arc(px, py, p.r, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Mirrored left wing dot
+          ctx.beginPath();
+          ctx.arc(-px, py, p.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Central glowing particle spine (body)
+        for (let s = -8; s <= 10; s += 2.2) {
+          const bodyR = s < -4 ? 1.5 : (s < 3 ? 1.8 : 1.25);
+          ctx.globalAlpha = 0.92;
+          ctx.fillStyle = b.palette.body;
+          ctx.shadowBlur = 10;
+          ctx.shadowColor = "#ffffff";
+          ctx.beginPath();
+          ctx.arc(0, s, bodyR, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Dotted antennae on top of the head
+        const antennaDots = [
+          [-2.5, -11], [-4.8, -14.5], [-7.5, -18],
+          [2.5, -11], [4.8, -14.5], [7.5, -18]
+        ];
+        for (let a = 0; a < antennaDots.length; a++) {
+          ctx.globalAlpha = 0.85;
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath();
+          ctx.arc(antennaDots[a][0], antennaDots[a][1], a % 3 === 2 ? 1.35 : 0.95, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.restore();
+      }
+
+      function animateBackground(now = performance.now()) {
+        const dtFactor = Math.min(2.5, Math.max(0.5, (now - lastBgFrameTime) / 16.667));
+        lastBgFrameTime = now;
+
+        const w = bgCanvas.width;
+        const h = bgCanvas.height;
+        bgCtx.clearRect(0, 0, w, h);
+
+        for (const s of stars) {
+          s.phase += s.speed * dtFactor;
+          const alpha = 0.25 + (Math.sin(s.phase) * 0.5 + 0.5) * 0.75;
+          bgCtx.fillStyle = `rgba(255, 255, 255, ${alpha.toFixed(2)})`;
+          bgCtx.beginPath();
+          bgCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          bgCtx.fill();
+        }
+
+        for (const flake of snowflakes) {
+          flake.swayPhase += 0.02 * dtFactor;
+          flake.y += flake.vy * dtFactor;
+          flake.x += (flake.vx + Math.sin(flake.swayPhase) * 0.35) * dtFactor;
+
+          if (flake.y > h) {
+            flake.y = -5;
+            flake.x = Math.random() * w;
+          }
+          if (flake.x > w) flake.x = 0;
+          if (flake.x < 0) flake.x = w;
+
+          bgCtx.fillStyle = `rgba(255, 255, 255, ${flake.alpha})`;
+          bgCtx.beginPath();
+          bgCtx.arc(flake.x, flake.y, flake.r, 0, Math.PI * 2);
+          bgCtx.fill();
+        }
+
+        drawCrispSantaAndReindeer(bgCtx, santaParticleGroup, dtFactor);
+        drawCrispSnowman(bgCtx, snowmanParticleGroup);
+
+        if (showButterflies) {
+          for (const b of butterflies) {
+            drawGlowingButterfly(bgCtx, b);
+          }
+        }
+
+        requestAnimationFrame(animateBackground);
+      }
+
+      const treeCanvas = document.getElementById("treeCanvas");
+      const treeCtx = treeCanvas.getContext("2d");
+
+      let treeAnimId = null;
+      let treeParticles = [];
+      let treeTrunkParticles = [];
+      let treeGarland = [];
+      let treeOrnaments = [];
+      let treeGiftBoxes = [];
+      let treeBounds = { x: 0, y: 0, w: 0, h: 0 };
+      let treeStarPhase = 0;
+      let treeRotation = 0;
+      let isTreeExploding = false;
+      let treeCenter = { x: 0, topY: 0, height: 0, trunkHeight: 0 };
+
+      function buildChristmasTreeParticles() {
+        const w = (treeCanvas.width = window.innerWidth);
+        const h = (treeCanvas.height = window.innerHeight);
+
+        isTreeExploding = false;
+        treeRotation = 0;
+
+        const centerX = w / 2;
+        const groundY = h * 0.865;
+        const totalHeight = Math.min(h * 0.72, w * 0.88, 560);
+        const trunkHeight = totalHeight * 0.15;
+        const treeHeight = totalHeight - trunkHeight;
+        const topY = groundY - totalHeight;
+        const maxRadius = treeHeight * 0.52;
+        const trunkRadius = Math.max(18, maxRadius * 0.18);
+        treeCenter = { x: centerX, topY, height: treeHeight, trunkHeight };
+
+        treeBounds = {
+          x: centerX - maxRadius * 1.35,
+          y: topY - 65,
+          w: maxRadius * 2.7,
+          h: totalHeight + 105
+        };
+
+        treeParticles = [];
+        treeTrunkParticles = [];
+        treeGarland = [];
+        treeOrnaments = [];
+        treeGiftBoxes = [];
+
+        const totalSparkles = 1900;
+        const foliageColors = [
+          "#1b7a3d", "#15803d", "#22c55e", "#2ecc71",
+          "#4ade80", "#a8f5c2", "#fde047", "#ffffff"
+        ];
+
+        for (let i = 0; i < totalSparkles; i++) {
+          const t = Math.pow(Math.random(), 0.76);
+          const yOffset = t * treeHeight;
+          const tierWave = 0.86 + 0.14 * Math.sin(t * Math.PI * 11);
+          const radius = t * maxRadius * tierWave * (0.32 + 0.68 * Math.sqrt(Math.random()));
+          const angle = Math.random() * Math.PI * 2;
+          const color = foliageColors[i % foliageColors.length];
+
+          treeParticles.push({
+            x: centerX + Math.cos(angle) * radius,
+            y: topY + yOffset,
+            baseR: radius,
+            angle,
+            yOffset,
+            vx: 0,
+            vy: 0,
+            r: 1.4 + Math.random() * 2.4,
+            color,
+            phase: Math.random() * Math.PI * 2,
+            speed: 0.03 + Math.random() * 0.05,
+            alpha: 1
+          });
+        }
+
+        const trunkCount = 300;
+        const trunkColors = ["#5c2d0c", "#78350f", "#92400e", "#b45309", "#d97706"];
+        for (let i = 0; i < trunkCount; i++) {
+          const v = Math.random();
+          const yOffset = treeHeight + v * trunkHeight;
+          const radius = trunkRadius * (0.25 + 0.75 * Math.sqrt(Math.random()));
+          const angle = Math.random() * Math.PI * 2;
+          const color = trunkColors[i % trunkColors.length];
+
+          treeTrunkParticles.push({
+            x: centerX + Math.cos(angle) * radius,
+            y: topY + yOffset,
+            baseR: radius,
+            angle,
+            yOffset,
+            vx: 0,
+            vy: 0,
+            r: 1.7 + Math.random() * 2.5,
+            color,
+            phase: Math.random() * Math.PI * 2,
+            speed: 0.02 + Math.random() * 0.03,
+            alpha: 1
+          });
+        }
+
+        const garlandCount = 165;
+        for (let i = 0; i < garlandCount; i++) {
+          const t = i / garlandCount;
+          const yOffset = t * treeHeight;
+          const angle = t * Math.PI * 10;
+          const radius = t * maxRadius * 1.04;
+          treeGarland.push({
+            baseR: radius,
+            angle,
+            yOffset,
+            r: 2.7,
+            color: i % 3 === 0 ? "#fde047" : (i % 3 === 1 ? "#f472b6" : "#67e8f9"),
+            phase: i * 0.4,
+            alpha: 1
+          });
+        }
+
+        const ornamentColors = ["#ef4444", "#f59e0b", "#ec4899", "#38bdf8", "#a855f7"];
+        for (let i = 0; i < 30; i++) {
+          const t = 0.15 + (i / 30) * 0.79;
+          const yOffset = t * treeHeight;
+          const angle = i * 2.39996;
+          const radius = t * maxRadius * 0.95;
+          treeOrnaments.push({
+            baseR: radius,
+            angle,
+            yOffset,
+            r: 5.2 + (i % 3) * 1.5,
+            color: ornamentColors[i % ornamentColors.length],
+            alpha: 1
+          });
+        }
+
+        // Sparkling gift boxes nestled under the base of the tree on the snow (matching reference image)
+        const baseScale = Math.max(0.75, Math.min(1.25, totalHeight / 460));
+        const giftSpecs = [
+          // Left silver-white & ice-blue box
+          { dx: -74 * baseScale, dy: -6 * baseScale, w: 38 * baseScale, h: 32 * baseScale, body: "#e2e8f0", body2: "#94a3b8", ribbon: "#38bdf8", bow: "#f8fafc" },
+          // Front-left ruby red & gold box
+          { dx: -44 * baseScale, dy: 4 * baseScale, w: 32 * baseScale, h: 26 * baseScale, body: "#e11d48", body2: "#9f1239", ribbon: "#fde047", bow: "#fef08a" },
+          // Center warm copper-gold & crimson box (prominent in front of trunk)
+          { dx: -4 * baseScale, dy: 2 * baseScale, w: 46 * baseScale, h: 42 * baseScale, body: "#d97706", body2: "#92400e", ribbon: "#fef3c7", bow: "#fde047" },
+          // Front-right champagne gold & emerald ribbon box
+          { dx: 42 * baseScale, dy: 6 * baseScale, w: 36 * baseScale, h: 24 * baseScale, body: "#fbbf24", body2: "#b45309", ribbon: "#10b981", bow: "#a7f3d0" },
+          // Far-right icy sapphire & silver ribbon box
+          { dx: 82 * baseScale, dy: -2 * baseScale, w: 36 * baseScale, h: 34 * baseScale, body: "#cbd5e1", body2: "#64748b", ribbon: "#f8fafc", bow: "#e0f2fe" }
+        ];
+
+        giftSpecs.forEach((spec, gIdx) => {
+          const gx = centerX + spec.dx;
+          const gy = groundY + spec.dy;
+          const particles = [];
+          const pCount = Math.floor((spec.w * spec.h) / 9);
+          for (let i = 0; i < pCount; i++) {
+            const rx = (Math.random() - 0.5) * spec.w;
+            const ry = -Math.random() * spec.h;
+            const isRibbon = Math.abs(rx) < spec.w * 0.13 || Math.abs(ry + spec.h * 0.52) < spec.h * 0.13;
+            const isEdge = Math.abs(Math.abs(rx) - spec.w * 0.5) < 2.2 || Math.abs(ry) < 2.2 || Math.abs(ry + spec.h) < 2.2;
+            particles.push({
+              ox: rx,
+              oy: ry,
+              r: isEdge || isRibbon ? 1.7 + Math.random() * 1.1 : 1.2 + Math.random() * 1.1,
+              color: isRibbon ? spec.ribbon : (isEdge ? "#ffffff" : (i % 2 === 0 ? spec.body : spec.body2)),
+              phase: Math.random() * Math.PI * 2,
+              speed: 0.03 + Math.random() * 0.04
+            });
+          }
+          // Ribbon bow loops on top of each box
+          for (let b = 0; b < 28; b++) {
+            const t = (b / 28) * Math.PI * 2;
+            const loopSide = b < 14 ? -1 : 1;
+            const bx = loopSide * (4 + Math.cos(t) * 6.5 * baseScale);
+            const by = -spec.h - 3.5 * baseScale + Math.sin(t) * 4.2 * baseScale;
+            particles.push({
+              ox: bx,
+              oy: by,
+              r: 1.6,
+              color: spec.bow,
+              phase: Math.random() * Math.PI * 2,
+              speed: 0.05
+            });
+          }
+
+          treeGiftBoxes.push({
+            x: gx,
+            y: gy,
+            w: spec.w,
+            h: spec.h,
+            body: spec.body,
+            ribbon: spec.ribbon,
+            bow: spec.bow,
+            vx: 0,
+            vy: 0,
+            alpha: 1,
+            phase: gIdx * 0.8,
+            particles
+          });
+        });
+      }
+
+      function drawTopStar(ctx, cx, cy, phase, alpha) {
+        if (alpha <= 0.01) return;
+        const pulse = 1 + Math.sin(phase) * 0.12;
+        const outerR = 22 * pulse;
+        const innerR = 9.5 * pulse;
+
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.translate(cx, cy);
+        ctx.shadowBlur = 28;
+        ctx.shadowColor = "#fde047";
+        ctx.fillStyle = "#fef08a";
+        ctx.beginPath();
+        for (let i = 0; i < 10; i++) {
+          const rad = i % 2 === 0 ? outerR : innerR;
+          const a = (i * Math.PI) / 5 - Math.PI / 2;
+          const px = Math.cos(a) * rad;
+          const py = Math.sin(a) * rad;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function renderTreeScene() {
+        const w = treeCanvas.width;
+        const h = treeCanvas.height;
+        treeCtx.clearRect(0, 0, w, h);
+
+        treeStarPhase += 0.06;
+        if (!isTreeExploding) {
+          treeRotation += 0.012;
+        }
+
+        let anyVisible = false;
+
+        for (const tp of treeTrunkParticles) {
+          tp.phase += tp.speed;
+          if (isTreeExploding) {
+            tp.x += tp.vx;
+            tp.y += tp.vy;
+            tp.vy -= 0.035;
+            tp.alpha -= 0.018;
+          } else {
+            const rotAngle = tp.angle + treeRotation;
+            const depth = Math.sin(rotAngle);
+            const scale = 0.8 + 0.2 * ((depth + 1) / 2);
+            tp.x = treeCenter.x + Math.cos(rotAngle) * tp.baseR;
+            tp.y = treeCenter.topY + tp.yOffset;
+            tp.currentR = tp.r * scale;
+            tp.alpha = 0.72 + 0.28 * ((depth + 1) / 2);
+          }
+
+          if (tp.alpha > 0.02) {
+            anyVisible = true;
+            treeCtx.save();
+            treeCtx.globalAlpha = Math.max(0, Math.min(1, tp.alpha));
+            treeCtx.fillStyle = tp.color;
+            treeCtx.shadowBlur = 5;
+            treeCtx.shadowColor = "#78350f";
+            treeCtx.beginPath();
+            treeCtx.arc(tp.x, tp.y, tp.currentR || tp.r, 0, Math.PI * 2);
+            treeCtx.fill();
+            treeCtx.restore();
+          }
+        }
+
+        for (const p of treeParticles) {
+          p.phase += p.speed;
+          if (isTreeExploding) {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy -= 0.04;
+            p.alpha -= 0.018;
+          } else {
+            const rotAngle = p.angle + treeRotation;
+            const depth = Math.sin(rotAngle);
+            const scale = 0.78 + 0.22 * ((depth + 1) / 2);
+            p.x = treeCenter.x + Math.cos(rotAngle) * p.baseR;
+            p.y = treeCenter.topY + p.yOffset;
+            p.currentR = p.r * scale;
+            p.alpha = (0.45 + 0.55 * (0.5 + 0.5 * Math.sin(p.phase))) * (0.65 + 0.35 * ((depth + 1) / 2));
+          }
+
+          if (p.alpha > 0.02) {
+            anyVisible = true;
+            treeCtx.save();
+            treeCtx.globalAlpha = Math.max(0, Math.min(1, p.alpha));
+            treeCtx.fillStyle = p.color;
+            treeCtx.shadowBlur = 8;
+            treeCtx.shadowColor = p.color;
+            treeCtx.beginPath();
+            treeCtx.arc(p.x, p.y, p.currentR || p.r, 0, Math.PI * 2);
+            treeCtx.fill();
+            treeCtx.restore();
+          }
+        }
+
+        for (const g of treeGarland) {
+          g.phase += 0.08;
+          const rotAngle = g.angle + treeRotation;
+          const gx = treeCenter.x + Math.cos(rotAngle) * g.baseR;
+          const gy = treeCenter.topY + g.yOffset;
+          const ga = isTreeExploding ? Math.max(0, g.alpha - 0.02) : (0.55 + 0.45 * Math.sin(g.phase));
+          g.alpha = ga;
+
+          if (ga > 0.02) {
+            treeCtx.save();
+            treeCtx.globalAlpha = ga;
+            treeCtx.fillStyle = g.color;
+            treeCtx.shadowBlur = 12;
+            treeCtx.shadowColor = g.color;
+            treeCtx.beginPath();
+            treeCtx.arc(gx, gy, g.r, 0, Math.PI * 2);
+            treeCtx.fill();
+            treeCtx.restore();
+          }
+        }
+
+        for (const o of treeOrnaments) {
+          const rotAngle = o.angle + treeRotation;
+          const depth = Math.cos(rotAngle);
+          if (depth < -0.35 && !isTreeExploding) continue;
+          const ox = treeCenter.x + Math.cos(rotAngle) * o.baseR;
+          const oy = treeCenter.topY + o.yOffset;
+          const oa = isTreeExploding ? Math.max(0, o.alpha - 0.02) : 0.92;
+          o.alpha = oa;
+
+          if (oa > 0.02) {
+            treeCtx.save();
+            treeCtx.globalAlpha = oa;
+            treeCtx.fillStyle = o.color;
+            treeCtx.shadowBlur = 10;
+            treeCtx.shadowColor = o.color;
+            treeCtx.beginPath();
+            treeCtx.arc(ox, oy, o.r, 0, Math.PI * 2);
+            treeCtx.fill();
+            treeCtx.restore();
+          }
+        }
+
+        // Render sparkling gift boxes under the base of the tree
+        for (const box of treeGiftBoxes) {
+          box.phase += 0.04;
+          if (isTreeExploding) {
+            box.x += box.vx;
+            box.y += box.vy;
+            box.vy -= 0.03;
+            box.alpha -= 0.018;
+          }
+          if (box.alpha > 0.02) {
+            anyVisible = true;
+            treeCtx.save();
+            treeCtx.translate(box.x, box.y);
+            treeCtx.globalAlpha = Math.max(0, Math.min(1, box.alpha));
+
+            // Subtle translucent glowing box core so shape reads clearly even from afar
+            treeCtx.fillStyle = box.body + "33";
+            treeCtx.strokeStyle = box.ribbon + "88";
+            treeCtx.lineWidth = 1.2;
+            treeCtx.beginPath();
+            treeCtx.roundRect(-box.w / 2, -box.h, box.w, box.h, 3);
+            treeCtx.fill();
+            treeCtx.stroke();
+
+            // Sparkling particles forming the gift box & ribbon bow
+            for (const gp of box.particles) {
+              gp.phase += gp.speed;
+              const tw = 0.65 + 0.35 * Math.sin(gp.phase);
+              treeCtx.globalAlpha = Math.max(0, Math.min(1, box.alpha * tw));
+              treeCtx.fillStyle = gp.color;
+              treeCtx.shadowBlur = 7;
+              treeCtx.shadowColor = gp.color;
+              treeCtx.beginPath();
+              treeCtx.arc(gp.ox, gp.oy, gp.r, 0, Math.PI * 2);
+              treeCtx.fill();
+            }
+            treeCtx.restore();
+          }
+        }
+
+        const starAlpha = isTreeExploding ? Math.max(0, 1 - (1 - (treeParticles[0]?.alpha ?? 0)) * 1.4) : 1;
+        drawTopStar(treeCtx, treeCenter.x, treeCenter.topY - 14, treeStarPhase, starAlpha);
+
+        if (isTreeExploding && !anyVisible) {
+          stopTreeAnimation();
+          goToScreen("screen3");
+          return;
+        }
+
+        treeAnimId = requestAnimationFrame(renderTreeScene);
+      }
+
+      function startTreeAnimation() {
+        treeCanvas.classList.remove("hidden");
+        buildChristmasTreeParticles();
+        if (treeAnimId) cancelAnimationFrame(treeAnimId);
+        treeAnimId = requestAnimationFrame(renderTreeScene);
+      }
+
+      function stopTreeAnimation() {
+        if (treeAnimId) {
+          cancelAnimationFrame(treeAnimId);
+          treeAnimId = null;
+        }
+        treeCanvas.classList.add("hidden");
+      }
+
+      function explodeTreeAndOpenGreeting() {
+        if (isTreeExploding) return;
+        isTreeExploding = true;
+        for (const p of treeParticles) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = 1.5 + Math.random() * 5.5;
+          p.vx = Math.cos(angle) * speed;
+          p.vy = Math.sin(angle) * speed - 2.2;
+        }
+        for (const tp of treeTrunkParticles) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = 1.2 + Math.random() * 4.2;
+          tp.vx = Math.cos(angle) * speed;
+          tp.vy = Math.sin(angle) * speed - 1.8;
+        }
+        for (const box of treeGiftBoxes) {
+          const angle = -Math.PI * 0.15 - Math.random() * Math.PI * 0.7;
+          const speed = 1.5 + Math.random() * 3.5;
+          box.vx = Math.cos(angle) * speed;
+          box.vy = Math.sin(angle) * speed - 1.5;
+        }
+      }
+
+      treeCanvas.addEventListener("click", (e) => {
+        if (!document.getElementById("screen2").classList.contains("active")) return;
+        const rect = treeCanvas.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        if (
+          x >= treeBounds.x &&
+          x <= treeBounds.x + treeBounds.w &&
+          y >= treeBounds.y &&
+          y <= treeBounds.y + treeBounds.h
+        ) {
+          explodeTreeAndOpenGreeting();
+        }
+      });
+
+      document.getElementById("treePromptBtn").addEventListener("click", () => {
+        if (!document.getElementById("screen2").classList.contains("active")) return;
+        explodeTreeAndOpenGreeting();
+      });
+
+      const screens = {
+        screen1: document.getElementById("screen1"),
+        screen2: document.getElementById("screen2"),
+        screen3: document.getElementById("screen3"),
+        screen4: document.getElementById("screen4")
+      };
+      const replayBtn = document.getElementById("replayBtn");
+
+      function goToScreen(targetId) {
+        Object.entries(screens).forEach(([id, el]) => {
+          el.classList.toggle("active", id === targetId);
+        });
+
+        if (targetId === "screen1") {
+          showButterflies = false;
+          stopTreeAnimation();
+          replayBtn.classList.add("hidden");
+          replayBtn.classList.remove("flex");
+          resetPinInput();
+        } else {
+          stopIntroAnimation();
+          showButterflies = true;
+          replayBtn.classList.remove("hidden");
+          replayBtn.classList.add("flex");
+        }
+
+        if (targetId === "screen2") {
+          startTreeAnimation();
+        } else {
+          stopTreeAnimation();
+        }
+
+        if (targetId === "screen3") {
+          startTypewriterGreeting();
+        }
+
+        if (targetId === "screen4") {
+          requestAnimationFrame(() => renderHeartCollage());
+        } else {
+          stopCenterPhotoCycle();
+        }
+      }
+
+      let currentPin = "";
+      let isPinLocked = false;
+      const pinDots = Array.from(document.querySelectorAll("#pinDots .pin-dot"));
+      const passcodeCard = document.getElementById("passcodeCard");
+      const passFeedback = document.getElementById("passFeedback");
+
+      function updatePinDots(state = "normal") {
+        pinDots.forEach((dot, idx) => {
+          dot.classList.remove("filled", "error");
+          if (state === "error") {
+            dot.classList.add("error");
+          } else if (idx < currentPin.length) {
+            dot.classList.add("filled");
+          }
+        });
+      }
+
+      function resetPinInput() {
+        currentPin = "";
+        isPinLocked = false;
+        passFeedback.classList.add("opacity-0");
+        updatePinDots("normal");
+      }
+
+      function handleDigitPress(digit) {
+        if (isPinLocked || currentPin.length >= 4) return;
+        musicBox.start();
+        currentPin += digit;
+        passFeedback.classList.add("opacity-0");
+        updatePinDots("normal");
+
+        if (currentPin.length === 4) {
+          isPinLocked = true;
+          if (currentPin === appConfig.passcode) {
+            setTimeout(() => {
+              isPinLocked = false;
+              goToScreen("screen2");
+            }, 260);
+          } else {
+            updatePinDots("error");
+            passFeedback.classList.remove("opacity-0");
+            passcodeCard.classList.remove("shake");
+            void passcodeCard.offsetWidth;
+            passcodeCard.classList.add("shake");
+
+            setTimeout(() => {
+              currentPin = "";
+              isPinLocked = false;
+              updatePinDots("normal");
+            }, 520);
+          }
+        }
+      }
+
+      function handlePinAction(action) {
+        if (isPinLocked) return;
+        if (action === "clear") {
+          currentPin = "";
+          passFeedback.classList.add("opacity-0");
+          updatePinDots("normal");
+        } else if (action === "backspace") {
+          currentPin = currentPin.slice(0, -1);
+          passFeedback.classList.add("opacity-0");
+          updatePinDots("normal");
+        }
+      }
+
+      document.querySelectorAll("#screen1 .key-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const digit = btn.getAttribute("data-key");
+          const action = btn.getAttribute("data-action");
+          if (digit) handleDigitPress(digit);
+          else if (action) handlePinAction(action);
+        });
+      });
+
+      window.addEventListener("keydown", (e) => {
+        if (!document.getElementById("customizeModal").classList.contains("hidden")) return;
+        if (!document.getElementById("photoLightbox").classList.contains("hidden")) {
+          if (e.key === "ArrowLeft") showPrevPhoto();
+          else if (e.key === "ArrowRight") showNextPhoto();
+          else if (e.key === "Escape") closeLightbox();
+          return;
+        }
+        if (screens.screen1.classList.contains("active")) {
+          if (/^[0-9]$/.test(e.key)) handleDigitPress(e.key);
+          else if (e.key === "Backspace") handlePinAction("backspace");
+          else if (e.key === "Escape" || e.key === "Delete") handlePinAction("clear");
+        }
+      });
+
+      const scrollStage = document.getElementById("scrollStage");
+      const parchmentSheet = document.getElementById("parchmentSheet");
+      const parchmentInner = document.getElementById("parchmentInner");
+      const scrollBottomRoller = document.getElementById("scrollBottomRoller");
+      const greetingTitleDisplay = document.getElementById("greetingTitleDisplay");
+      const letterLinesContainer = document.getElementById("letterLinesContainer");
+      const nextToHeartBtn = document.getElementById("nextToHeartBtn");
+
+      const MIN_SCROLL_HEIGHT = 76;
+      let maxScrollHeight = 460;
+      let currentScrollHeight = MIN_SCROLL_HEIGHT;
+      let isDraggingScroll = false;
+      let dragStartY = 0;
+      let startHeightOnDrag = MIN_SCROLL_HEIGHT;
+      let isScrollFullyOpened = false;
+      let lineElements = [];
+
+      function splitMessageIntoLines(message, maxCharsPerLine = 44) {
+        const paragraphs = message.split(/\n+/);
+        const lines = [];
+        for (const para of paragraphs) {
+          const words = para.trim().split(/\s+/);
+          let currentLine = "";
+          for (const word of words) {
+            if (!word) continue;
+            if ((currentLine + " " + word).trim().length <= maxCharsPerLine) {
+              currentLine = (currentLine + " " + word).trim();
+            } else {
+              if (currentLine) lines.push(currentLine);
+              currentLine = word;
+            }
+          }
+          if (currentLine) lines.push(currentLine);
+        }
+        return lines;
+      }
+
+      function prepareScrollLines() {
+        greetingTitleDisplay.textContent = appConfig.greetingTitle;
+        letterLinesContainer.innerHTML = "";
+        lineElements = [];
+
+        const isMobile = window.innerWidth < 480;
+        const lines = splitMessageIntoLines(appConfig.greetingMessage, isMobile ? 35 : 46);
+
+        lines.forEach((lineText) => {
+          const lineEl = document.createElement("div");
+          lineEl.className = "parchment-line";
+          lineEl.textContent = lineText;
+          letterLinesContainer.appendChild(lineEl);
+          lineElements.push(lineEl);
+        });
+
+        // Measure full content height so unrolling matches exact text height
+        const naturalHeight = parchmentInner.scrollHeight + 16;
+        const maxViewportAllowed = Math.min(window.innerHeight * 0.78, 600);
+        maxScrollHeight = Math.max(320, Math.min(naturalHeight, maxViewportAllowed));
+        parchmentSheet.style.overflowY = naturalHeight > maxViewportAllowed ? "auto" : "hidden";
+      }
+
+      function updateScrollProgress(newHeight) {
+        currentScrollHeight = Math.max(MIN_SCROLL_HEIGHT, Math.min(maxScrollHeight, newHeight));
+        parchmentSheet.style.height = `${currentScrollHeight}px`;
+
+        const progress = Math.max(
+          0,
+          Math.min(1, (currentScrollHeight - MIN_SCROLL_HEIGHT) / Math.max(1, maxScrollHeight - MIN_SCROLL_HEIGHT))
+        );
+
+        if (progress > 0.04) {
+          scrollStage.classList.add("unrolling");
+        } else {
+          scrollStage.classList.remove("unrolling");
+        }
+
+        // Reveal lines gradually in proportion to how far the user unrolls the scroll
+        const totalLines = lineElements.length;
+        const visibleCount = Math.floor(progress * (totalLines + 0.99));
+
+        lineElements.forEach((el, idx) => {
+          if (idx < visibleCount) {
+            el.classList.add("revealed");
+          } else {
+            el.classList.remove("revealed");
+          }
+        });
+
+        if (progress >= 0.94 && !isScrollFullyOpened) {
+          isScrollFullyOpened = true;
+          lineElements.forEach((el) => el.classList.add("revealed"));
+          nextToHeartBtn.classList.remove("opacity-0", "pointer-events-none", "translate-y-2");
+          nextToHeartBtn.classList.add("opacity-100", "pointer-events-auto", "translate-y-0");
+        }
+      }
+
+      function startTypewriterGreeting() {
+        isDraggingScroll = false;
+        isScrollFullyOpened = false;
+        currentScrollHeight = MIN_SCROLL_HEIGHT;
+
+        scrollStage.classList.remove("appeared", "unrolling");
+        parchmentSheet.classList.remove("smooth-anim");
+        parchmentSheet.style.height = `${MIN_SCROLL_HEIGHT}px`;
+
+        nextToHeartBtn.classList.add("opacity-0", "pointer-events-none", "translate-y-2");
+        nextToHeartBtn.classList.remove("opacity-100", "pointer-events-auto", "translate-y-0");
+
+        prepareScrollLines();
+
+        requestAnimationFrame(() => {
+          scrollStage.classList.add("appeared");
+        });
+      }
+
+      // Support dragging UP (primary gesture requested) or DOWN on the scroll cylinder to unroll
+      scrollBottomRoller.addEventListener("pointerdown", (e) => {
+        isDraggingScroll = true;
+        dragStartY = e.clientY;
+        startHeightOnDrag = currentScrollHeight;
+        parchmentSheet.classList.remove("smooth-anim");
+        scrollBottomRoller.classList.add("dragging");
+        scrollBottomRoller.setPointerCapture(e.pointerId);
+      });
+
+      scrollBottomRoller.addEventListener("pointermove", (e) => {
+        if (!isDraggingScroll) return;
+        const deltaY = e.clientY - dragStartY;
+        // Dragging UP (deltaY < 0) unrolls the scroll upward, revealing lines gradually
+        const dragDistance = Math.abs(deltaY);
+        const unrollDelta = deltaY < 0 ? dragDistance * 1.45 : deltaY * 1.15;
+        updateScrollProgress(startHeightOnDrag + unrollDelta);
+      });
+
+      function finishScrollDrag(e) {
+        if (!isDraggingScroll) return;
+        isDraggingScroll = false;
+        scrollBottomRoller.classList.remove("dragging");
+
+        // If user just tapped without dragging much, smoothly unroll step-by-step
+        const moved = Math.abs(e.clientY - dragStartY);
+        if (moved < 8 && !isScrollFullyOpened) {
+          parchmentSheet.classList.add("smooth-anim");
+          const stepTarget = Math.min(maxScrollHeight, currentScrollHeight + (maxScrollHeight - MIN_SCROLL_HEIGHT) * 0.36);
+          updateScrollProgress(stepTarget);
+        }
+      }
+
+      scrollBottomRoller.addEventListener("pointerup", finishScrollDrag);
+      scrollBottomRoller.addEventListener("pointercancel", finishScrollDrag);
+
+      nextToHeartBtn.addEventListener("click", () => {
+        goToScreen("screen4");
+      });
+
+      const heartCollageEl = document.getElementById("heartCollage");
+      let activeLightboxList = [];
+
+      const HEART_MATRIX = [
+        [0, 1, 1, 0, 0, 0, 1, 1, 0],
+        [1, 1, 1, 1, 0, 1, 1, 1, 1],
+        [1, 1, 1, 1, 1, 1, 1, 1, 1],
+        [1, 1, 1, 2, 2, 2, 1, 1, 1],
+        [0, 1, 1, 2, 2, 2, 1, 1, 0],
+        [0, 0, 1, 2, 2, 2, 1, 0, 0],
+        [0, 0, 0, 1, 1, 1, 0, 0, 0],
+        [0, 0, 0, 0, 1, 0, 0, 0, 0],
+        [0, 0, 0, 0, 0, 0, 0, 0, 0]
+      ];
+
+      function stopCenterPhotoCycle() {
+        if (centerCycleTimer) {
+          clearInterval(centerCycleTimer);
+          centerCycleTimer = null;
+        }
+      }
+
+      function getCenterPool() {
+        if (Array.isArray(appConfig.customImages) && appConfig.customImages.length > 0) {
+          return appConfig.customImages;
+        }
+        return CENTER_PHOTOS;
+      }
+
+      function startCenterPhotoCycle(centerImgEl, centerIdx) {
+        stopCenterPhotoCycle();
+        const pool = getCenterPool();
+        if (!pool.length || !centerImgEl) return;
+
+        centerSlideIdx = (pool.length - 1) % pool.length;
+        centerImgEl.src = pool[centerSlideIdx];
+        if (activeLightboxList[centerIdx] !== undefined) {
+          activeLightboxList[centerIdx] = pool[centerSlideIdx];
+        }
+
+        if (pool.length <= 1) return;
+
+        centerCycleTimer = setInterval(() => {
+          if (!screens.screen4.classList.contains("active") || !document.body.contains(centerImgEl)) {
+            stopCenterPhotoCycle();
+            return;
+          }
+          const latestPool = getCenterPool();
+          if (latestPool.length <= 1) return;
+
+          centerSlideIdx = (centerSlideIdx + 1) % latestPool.length;
+          const nextSrc = latestPool[centerSlideIdx];
+
+          centerImgEl.classList.add("swapping");
+          setTimeout(() => {
+            centerImgEl.src = nextSrc;
+            if (activeLightboxList[centerIdx] !== undefined) {
+              activeLightboxList[centerIdx] = nextSrc;
+            }
+            if (!document.getElementById("photoLightbox").classList.contains("hidden") && currentLightboxIdx === centerIdx) {
+              lightboxImg.src = nextSrc;
+            }
+            centerImgEl.classList.remove("swapping");
+          }, 160);
+        }, 2000);
+      }
+
+      function spawnTileHoverSparkles(tileEl) {
+        const rect = tileEl.getBoundingClientRect();
+        const colors = ["#fde047", "#f472b6", "#67e8f9", "#ffffff"];
+        for (let i = 0; i < 6; i++) {
+          const spark = document.createElement("span");
+          const size = 4 + Math.random() * 4;
+          const startX = rect.left + Math.random() * rect.width;
+          const startY = rect.top + Math.random() * rect.height;
+          const dx = (Math.random() - 0.5) * 46;
+          const dy = -14 - Math.random() * 34;
+
+          spark.style.position = "fixed";
+          spark.style.left = `${startX}px`;
+          spark.style.top = `${startY}px`;
+          spark.style.width = `${size}px`;
+          spark.style.height = `${size}px`;
+          spark.style.borderRadius = "9999px";
+          spark.style.background = colors[i % colors.length];
+          spark.style.boxShadow = `0 0 8px ${colors[i % colors.length]}`;
+          spark.style.pointerEvents = "none";
+          spark.style.zIndex = "60";
+          spark.style.transition = "transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease";
+          document.body.appendChild(spark);
+
+          requestAnimationFrame(() => {
+            spark.style.transform = `translate(${dx}px, ${dy}px) scale(0.2)`;
+            spark.style.opacity = "0";
+          });
+
+          setTimeout(() => spark.remove(), 580);
+        }
+      }
+
+      function attachTileHoverEffects(tileEl, isCenter) {
+        const maxTilt = isCenter ? 9 : 15;
+        tileEl.addEventListener("mouseenter", () => {
+          spawnTileHoverSparkles(tileEl);
+        });
+        tileEl.addEventListener("mousemove", (e) => {
+          const rect = tileEl.getBoundingClientRect();
+          const nx = (e.clientX - rect.left) / rect.width - 0.5;
+          const ny = (e.clientY - rect.top) / rect.height - 0.5;
+          tileEl.style.setProperty("--tilt-x", `${(-ny * maxTilt).toFixed(2)}deg`);
+          tileEl.style.setProperty("--tilt-y", `${(nx * maxTilt).toFixed(2)}deg`);
+        });
+        tileEl.addEventListener("mouseleave", () => {
+          tileEl.style.setProperty("--tilt-x", "0deg");
+          tileEl.style.setProperty("--tilt-y", "0deg");
+        });
+      }
+
+      function renderHeartCollage() {
+        stopCenterPhotoCycle();
+        heartCollageEl.innerHTML = "";
+        activeLightboxList = [];
+
+        const rect = heartCollageEl.getBoundingClientRect();
+        const containerW = rect.width || Math.min(window.innerWidth * 0.92, 560);
+        const containerH = rect.height || Math.min(window.innerHeight * 0.76, 520);
+
+        const cols = 9;
+        const rows = 9;
+        const gap = Math.max(3, Math.min(6, containerW * 0.01));
+        const cellSize = Math.floor(
+          Math.min((containerW - gap * (cols + 1)) / cols, (containerH - gap * (rows + 1)) / rows)
+        );
+
+        const gridW = cols * cellSize + (cols - 1) * gap;
+        const gridH = rows * cellSize + (rows - 1) * gap;
+        const startX = Math.round((containerW - gridW) / 2);
+        const startY = Math.round((containerH - gridH) / 2);
+
+        const hasCustom = Array.isArray(appConfig.customImages) && appConfig.customImages.length > 0;
+        let borderCounter = 0;
+
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const val = HEART_MATRIX[r][c];
+            if (val === 1) {
+              const cx = startX + c * (cellSize + gap) + cellSize / 2;
+              const cy = startY + r * (cellSize + gap) + cellSize / 2;
+
+              const src = hasCustom
+                ? appConfig.customImages[borderCounter % appConfig.customImages.length]
+                : BORDER_PHOTOS[borderCounter % BORDER_PHOTOS.length];
+
+              const photoIndex = activeLightboxList.length;
+              activeLightboxList.push(src);
+              borderCounter++;
+
+              const tile = document.createElement("div");
+              tile.className = "heart-tile";
+              tile.style.width = `${cellSize}px`;
+              tile.style.height = `${cellSize}px`;
+              tile.style.left = `${cx}px`;
+              tile.style.top = `${cy}px`;
+
+              const img = document.createElement("img");
+              img.src = src;
+              img.alt = `Ảnh viền trái tim ${borderCounter}`;
+              img.loading = "lazy";
+
+              tile.appendChild(img);
+              attachTileHoverEffects(tile, false);
+              tile.addEventListener("click", () => openLightbox(photoIndex));
+              heartCollageEl.appendChild(tile);
+
+              setTimeout(() => {
+                tile.classList.add("revealed");
+              }, 16 * borderCounter + 30);
+            }
+          }
+        }
+
+        const centerColStart = 3;
+        const centerRowStart = 3;
+        const centerColsSpan = 3;
+        const centerRowsSpan = 3;
+
+        const centerLeft = startX + centerColStart * (cellSize + gap);
+        const centerTop = startY + centerRowStart * (cellSize + gap);
+        const centerW = centerColsSpan * cellSize + (centerColsSpan - 1) * gap;
+        const centerH = centerRowsSpan * cellSize + (centerRowsSpan - 1) * gap;
+
+        const centerSrc = hasCustom
+          ? appConfig.customImages[appConfig.customImages.length - 1]
+          : CENTER_PHOTOS[CENTER_PHOTOS.length - 1];
+
+        const centerIdx = activeLightboxList.length;
+        activeLightboxList.push(centerSrc);
+
+        const centerTile = document.createElement("div");
+        centerTile.className = "heart-tile center-featured";
+        centerTile.style.width = `${centerW}px`;
+        centerTile.style.height = `${centerH}px`;
+        centerTile.style.left = `${centerLeft + centerW / 2}px`;
+        centerTile.style.top = `${centerTop + centerH / 2}px`;
+
+        const centerImg = document.createElement("img");
+        centerImg.src = centerSrc;
+        centerImg.alt = "Ảnh trung tâm trái tim";
+        centerTile.appendChild(centerImg);
+
+        attachTileHoverEffects(centerTile, true);
+        centerTile.addEventListener("click", () => openLightbox(centerIdx));
+        heartCollageEl.appendChild(centerTile);
+
+        setTimeout(() => {
+          centerTile.classList.add("revealed");
+          startCenterPhotoCycle(centerImg, centerIdx);
+        }, 140);
+
+        heartCollageEl.classList.remove("beating");
+        setTimeout(() => {
+          if (screens.screen4.classList.contains("active")) {
+            heartCollageEl.classList.add("beating");
+          }
+        }, 620);
+      }
+
+      window.addEventListener("resize", () => {
+        initBackgroundElements();
+        if (screens.screen2.classList.contains("active")) {
+          buildChristmasTreeParticles();
+        }
+        if (screens.screen4.classList.contains("active")) {
+          renderHeartCollage();
+        }
+      });
+
+      const photoLightbox = document.getElementById("photoLightbox");
+      const lightboxImg = document.getElementById("lightboxImg");
+      const lightboxCaption = document.getElementById("lightboxCaption");
+      let currentLightboxIdx = 0;
+
+      function openLightbox(index) {
+        if (!activeLightboxList.length) return;
+        currentLightboxIdx = (index + activeLightboxList.length) % activeLightboxList.length;
+        lightboxImg.src = activeLightboxList[currentLightboxIdx];
+        lightboxCaption.textContent = `${currentLightboxIdx + 1} / ${activeLightboxList.length}`;
+        photoLightbox.classList.remove("hidden");
+        photoLightbox.classList.add("flex");
+      }
+
+      function closeLightbox() {
+        photoLightbox.classList.add("hidden");
+        photoLightbox.classList.remove("flex");
+      }
+
+      function showPrevPhoto() {
+        openLightbox(currentLightboxIdx - 1);
+      }
+
+      function showNextPhoto() {
+        openLightbox(currentLightboxIdx + 1);
+      }
+
+      document.getElementById("closeLightboxBtn").addEventListener("click", closeLightbox);
+      document.getElementById("prevPhotoBtn").addEventListener("click", showPrevPhoto);
+      document.getElementById("nextPhotoBtn").addEventListener("click", showNextPhoto);
+      photoLightbox.addEventListener("click", (e) => {
+        if (e.target === photoLightbox) closeLightbox();
+      });
+
+      const customizeModal = document.getElementById("customizeModal");
+      const customPassInput = document.getElementById("customPassInput");
+      const customTitleInput = document.getElementById("customTitleInput");
+      const customMsgInput = document.getElementById("customMsgInput");
+      const customPhotosInput = document.getElementById("customPhotosInput");
+      const photoUploadStatus = document.getElementById("photoUploadStatus");
+      let pendingUploadedPhotos = null;
+
+      document.getElementById("openCustomizeBtn").addEventListener("click", () => {
+        pendingUploadedPhotos = null;
+        customPassInput.value = appConfig.passcode;
+        customTitleInput.value = appConfig.greetingTitle;
+        customMsgInput.value = appConfig.greetingMessage;
+        customPhotosInput.value = "";
+        photoUploadStatus.textContent = appConfig.customImages.length
+          ? `Đã lưu ${appConfig.customImages.length} ảnh tùy chỉnh của bạn.`
+          : "Đang dùng bộ ảnh từ thư mục images/ (td1.jpg – td20.jpg). Bạn có thể thay ảnh trong thư mục hoặc chọn ảnh mới tại đây!";
+        customizeModal.classList.remove("hidden");
+        customizeModal.classList.add("flex");
+      });
+
+      document.getElementById("closeCustomizeBtn").addEventListener("click", () => {
+        customizeModal.classList.add("hidden");
+        customizeModal.classList.remove("flex");
+      });
+
+      customPhotosInput.addEventListener("change", (e) => {
+        const files = Array.from(e.target.files || []);
+        if (!files.length) return;
+        photoUploadStatus.textContent = `Đang xử lý ${files.length} ảnh...`;
+        const readers = files.map((file) => {
+          return new Promise((resolve) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result);
+            reader.onerror = () => resolve(null);
+            reader.readAsDataURL(file);
+          });
+        });
+
+        Promise.all(readers).then((results) => {
+          const valid = results.filter(Boolean);
+          pendingUploadedPhotos = valid;
+          photoUploadStatus.textContent = `Đã chọn ${valid.length} ảnh. Nhấn "Lưu & Áp dụng" để cập nhật.`;
+        });
+      });
+
+      document.getElementById("saveCustomizeBtn").addEventListener("click", () => {
+        const rawPin = customPassInput.value.replace(/\D/g, "").slice(0, 4);
+        if (rawPin.length === 4) {
+          appConfig.passcode = rawPin;
+        }
+        if (customTitleInput.value.trim()) {
+          appConfig.greetingTitle = customTitleInput.value.trim();
+        }
+        if (customMsgInput.value.trim()) {
+          appConfig.greetingMessage = customMsgInput.value.trim();
+        }
+        if (pendingUploadedPhotos && pendingUploadedPhotos.length > 0) {
+          appConfig.customImages = pendingUploadedPhotos;
+        }
+
+        try {
+          localStorage.setItem("noel_gift_config_v5", JSON.stringify(appConfig));
+        } catch (err) {
+          console.warn("Không thể lưu vào localStorage:", err);
+        }
+
+        customizeModal.classList.add("hidden");
+        customizeModal.classList.remove("flex");
+
+        if (screens.screen3.classList.contains("active")) {
+          startTypewriterGreeting();
+        }
+        if (screens.screen4.classList.contains("active")) {
+          renderHeartCollage();
+        }
+      });
+
+      document.getElementById("resetDefaultBtn").addEventListener("click", () => {
+        appConfig = { ...DEFAULT_CONFIG };
+        pendingUploadedPhotos = null;
+        try {
+          localStorage.removeItem("noel_gift_config_v5");
+        } catch (err) {}
+
+        customPassInput.value = appConfig.passcode;
+        customTitleInput.value = appConfig.greetingTitle;
+        customMsgInput.value = appConfig.greetingMessage;
+        customPhotosInput.value = "";
+        photoUploadStatus.textContent = "Đã khôi phục cấu hình và ảnh mặc định từ thư mục images/.";
+
+        if (screens.screen3.classList.contains("active")) startTypewriterGreeting();
+        if (screens.screen4.classList.contains("active")) renderHeartCollage();
+      });
+
+      replayBtn.addEventListener("click", () => {
+        playIntroSequenceThenPasscode();
+      });
+
+
+      // =====================================
+      // PARTICLE INTRO SEQUENCE -> PASSCODE SCREEN
+      // =====================================
+      const introCanvas = document.getElementById("introCanvas");
+      const introCtx = introCanvas.getContext("2d");
+      let introPlaying = false;
+
+      let introW = 0, introH = 0, introD = 1;
+      let introDeerParticles = [];
+      let introFlakes = [];
+      let introStars = [];
+      let introStartTime = performance.now();
+      let introAnimId = null;
+
+      function createIntroDeer() {
+        const points = [];
+
+        function curve(p0, p1, p2, p3, count, color, size) {
+          for (let i = 0; i <= count; i++) {
+            const t = i / count, mt = 1 - t;
+            const x = mt ** 3 * p0[0] + 3 * mt ** 2 * t * p1[0] + 3 * mt * t ** 2 * p2[0] + t ** 3 * p3[0];
+            const y = mt ** 3 * p0[1] + 3 * mt ** 2 * t * p1[1] + 3 * mt * t ** 2 * p2[1] + t ** 3 * p3[1];
+            for (let j = 0; j < 2; j++) {
+              points.push({
+                x: x + (Math.random() - 0.5) * 3,
+                y: y + (Math.random() - 0.5) * 3,
+                size: size * (0.6 + Math.random()),
+                color,
+                phase: Math.random() * 6.28
+              });
+            }
+          }
+        }
+
+        function ellipse(cx, cy, rx, ry, count, color) {
+          for (let i = 0; i < count; i++) {
+            const a = Math.random() * Math.PI * 2;
+            const r = Math.sqrt(Math.random());
+            points.push({
+              x: cx + Math.cos(a) * rx * r,
+              y: cy + Math.sin(a) * ry * r,
+              size: Math.random() * 1.7 + 0.5,
+              color,
+              phase: Math.random() * 6.28
+            });
+          }
+          for (let i = 0; i < count * 0.12; i++) {
+            const a = (i / (count * 0.12)) * Math.PI * 2;
+            points.push({
+              x: cx + Math.cos(a) * rx,
+              y: cy + Math.sin(a) * ry,
+              size: 2 + Math.random() * 1.5,
+              color: "#fff0b0",
+              phase: Math.random() * 6.28
+            });
+          }
+        }
+
+        ellipse(190, 220, 115, 47, 1100, "#d99a53");
+        ellipse(195, 245, 75, 22, 350, "#ffe4bd");
+        ellipse(285, 155, 32, 72, 500, "#e4ac6b");
+        ellipse(326, 91, 42, 35, 650, "#ffd18d");
+        ellipse(365, 113, 31, 19, 400, "#fff0d1");
+        ellipse(390, 116, 8, 7, 90, "#ff9b9b");
+        ellipse(339, 83, 8, 9, 100, "#ffffff");
+        ellipse(341, 83, 3, 5, 35, "#18304b");
+
+        curve([308, 85], [285, 57], [260, 62], [270, 83], 55, "#ffe5aa", 1.5);
+        curve([346, 67], [355, 39], [376, 45], [362, 74], 55, "#ffe5aa", 1.5);
+
+        const antlers = [
+          [[310, 66], [290, 35], [265, 28], [240, 10]],
+          [[290, 35], [292, 8], [280, -5], [275, -18]],
+          [[290, 35], [264, 38], [250, 30], [240, 20]],
+          [[265, 28], [255, 7], [238, 3], [226, -12]],
+          [[348, 65], [370, 35], [400, 24], [424, 3]],
+          [[370, 35], [368, 8], [380, -5], [385, -18]],
+          [[370, 35], [397, 39], [414, 31], [430, 20]],
+          [[400, 24], [414, 5], [432, 0], [444, -14]]
+        ];
+        antlers.forEach((a, i) => {
+          curve(a[0], a[1], a[2], a[3], 65, i % 2 === 0 ? "#fff1bb" : "#ffc95d", 2.4);
+        });
+
+        const legs = [
+          [[120, 240], [112, 275], [105, 315], [94, 345]],
+          [[155, 247], [160, 280], [170, 310], [163, 345]],
+          [[230, 247], [230, 280], [215, 315], [224, 345]],
+          [[255, 230], [278, 268], [286, 315], [295, 345]]
+        ];
+        legs.forEach((leg, i) => {
+          curve(leg[0], leg[1], leg[2], leg[3], 100, i % 2 ? "#ffd58b" : "#fff0be", 2.4);
+        });
+
+        curve([85, 208], [58, 188], [49, 170], [40, 181], 55, "#fff1d1", 1.8);
+        curve([90, 190], [135, 160], [215, 165], [260, 194], 120, "#ffe0a0", 1.5);
+        curve([260, 190], [280, 150], [294, 112], [315, 90], 100, "#fff0bd", 1.7);
+        curve([115, 175], [175, 155], [240, 160], [290, 170], 100, "#f8c65d", 1.6);
+
+        for (let i = 0; i < 450; i++) {
+          const a = Math.random() * Math.PI * 2;
+          const r = 45 + Math.random() * 100;
+          points.push({
+            x: 190 + Math.cos(a) * r,
+            y: 190 + Math.sin(a) * r,
+            size: Math.random() * 1.5 + 0.5,
+            color: "#a8e9ff",
+            phase: Math.random() * 6.28,
+            dust: true
+          });
+        }
+        introDeerParticles = [points, points];
+      }
+
+      function makeIntroFlake(x, y, size) {
+        const points = [];
+        for (let arm = 0; arm < 6; arm++) {
+          const angle = (arm * Math.PI) / 3;
+          for (let r = 0; r <= size; r += 3) {
+            points.push({
+              x: Math.cos(angle) * r,
+              y: Math.sin(angle) * r,
+              size: Math.random() * 1.7 + 0.8
+            });
+            if (r > size * 0.4 && r < size * 0.9 && Math.random() < 0.3) {
+              for (const side of [-1, 1]) {
+                for (let k = 0; k < 6; k++) {
+                  const a = angle + side * 0.8;
+                  points.push({
+                    x: Math.cos(angle) * r + Math.cos(a) * k * 3,
+                    y: Math.sin(angle) * r + Math.sin(a) * k * 3,
+                    size: 1.2
+                  });
+                }
+              }
+            }
+          }
+        }
+        return { x, y, size, points, rotation: Math.random() * 6.28, speed: 0.3 + Math.random() * 0.8 };
+      }
+
+      function resizeIntroCanvas() {
+        introD = Math.min(window.devicePixelRatio || 1, 2);
+        introW = window.innerWidth;
+        introH = window.innerHeight;
+        introCanvas.width = introW * introD;
+        introCanvas.height = introH * introD;
+        introCtx.setTransform(introD, 0, 0, introD, 0, 0);
+
+        createIntroDeer();
+        introStars = Array.from({ length: 110 }, () => ({
+          x: Math.random() * introW,
+          y: Math.random() * introH * 0.75,
+          size: Math.random() * 2 + 0.5,
+          phase: Math.random() * 6.28
+        }));
+        introFlakes = Array.from({ length: 32 }, () =>
+          makeIntroFlake(Math.random() * introW, Math.random() * introH, 25 + Math.random() * 60)
+        );
+      }
+
+      // Pre-rendered glowing sprite cache so thousands of particles render at 60fps without shadowBlur lag
+      const introGlowSprites = new Map();
+      function getIntroGlowSprite(color) {
+        if (introGlowSprites.has(color)) return introGlowSprites.get(color);
+        const size = 48;
+        const half = size / 2;
+        const off = document.createElement("canvas");
+        off.width = size;
+        off.height = size;
+        const octx = off.getContext("2d");
+        const grad = octx.createRadialGradient(half, half, 0, half, half, half);
+        grad.addColorStop(0, "#ffffff");
+        grad.addColorStop(0.24, color);
+        grad.addColorStop(0.55, color + "66");
+        grad.addColorStop(1, "rgba(0,0,0,0)");
+        octx.fillStyle = grad;
+        octx.fillRect(0, 0, size, size);
+        introGlowSprites.set(color, off);
+        return off;
+      }
+
+      function introGlowDot(x, y, r, color, alpha = 1) {
+        if (alpha <= 0.01 || r <= 0.05) return;
+        const sprite = getIntroGlowSprite(color);
+        const drawSize = r * 7.2;
+        const half = drawSize * 0.5;
+        introCtx.globalAlpha = alpha;
+        introCtx.drawImage(sprite, x - half, y - half, drawSize, drawSize);
+      }
+
+      function drawIntroDeer(points, x, y, scale, mirror, time, index) {
+        const bob = Math.sin(time * 12 + index) * 5;
+        const stride = Math.sin(time * 16 + index) * 3;
+        introCtx.save();
+        introCtx.translate(x, y + bob);
+        introCtx.scale(scale * mirror, scale);
+        introCtx.globalCompositeOperation = "lighter";
+
+        for (let i = 0; i < 45; i++) {
+          const trailR = 0.7 + ((i * 7) % 10) * 0.12;
+          introGlowDot(-i * 4, Math.sin(time * 8 - i * 0.3) * 5, trailR, "#9eeaff", (1 - i / 45) * 0.65);
+        }
+
+        for (let i = 0; i < points.length; i++) {
+          const p = points[i];
+          const twinkle = 0.65 + 0.35 * Math.sin(time * 4 + p.phase);
+          let px = p.x, py = p.y;
+          if (p.y > 240 && p.y < 355) py += stride * Math.sin((p.x % 30) * 0.2 + time * 16);
+          if (p.dust) {
+            px += Math.sin(time * 3 + p.phase) * 3;
+            py += Math.cos(time * 3 + p.phase) * 3;
+          }
+          introGlowDot(px, py, p.size * twinkle, p.color || "#ffdc91", p.dust ? 0.5 : 0.95);
+        }
+        introCtx.globalAlpha = 1;
+        introCtx.restore();
+      }
+
+      function drawIntroFlake(f, time) {
+        introCtx.save();
+        introCtx.translate(f.x, f.y);
+        introCtx.rotate(f.rotation + time * 0.3);
+        const s = f.size / 80;
+        introCtx.scale(s, s);
+        introCtx.globalCompositeOperation = "lighter";
+        for (let i = 0; i < f.points.length; i++) {
+          const p = f.points[i];
+          introGlowDot(p.x, p.y, p.size, "#e5f8ff", 0.6 + 0.4 * Math.sin(time * 3 + p.x * 0.05));
+        }
+        introCtx.globalAlpha = 1;
+        introCtx.restore();
+      }
+
+      let passcodeRevealedDuringIntro = false;
+
+      let bigFlakeGatherItems = [];
+      let bigFlakeGatherInitialized = false;
+
+      // Capture the large snowflakes that appeared with the reindeer and have them converge into the passcode card perimeter
+      function initBigFlakeGatherTargets() {
+        const cx = introW / 2;
+        const cy = introH / 2;
+        const cardW = Math.min(310, introW * 0.85);
+        const cardH = 420;
+        const perimeter = 2 * (cardW + cardH);
+
+        // Pick large snowflakes (and clone a few so the entire card outline is framed cleanly by big snowflakes)
+        const bigOnes = introFlakes.filter((f) => f.size >= 45);
+        const sourceList = bigOnes.length >= 16 ? bigOnes : introFlakes;
+        const total = Math.max(24, sourceList.length);
+
+        bigFlakeGatherItems = Array.from({ length: total }, (_, i) => {
+          const baseFlake = sourceList[i % sourceList.length];
+          const t = i / total;
+          const distAlong = t * perimeter;
+          let tx = cx, ty = cy;
+          if (distAlong < cardW) {
+            tx = cx - cardW / 2 + distAlong;
+            ty = cy - cardH / 2;
+          } else if (distAlong < cardW + cardH) {
+            tx = cx + cardW / 2;
+            ty = cy - cardH / 2 + (distAlong - cardW);
+          } else if (distAlong < 2 * cardW + cardH) {
+            tx = cx + cardW / 2 - (distAlong - cardW - cardH);
+            ty = cy + cardH / 2;
+          } else {
+            tx = cx - cardW / 2;
+            ty = cy + cardH / 2 - (distAlong - 2 * cardW - cardH);
+          }
+
+          return {
+            flake: baseFlake,
+            startX: baseFlake.x,
+            startY: baseFlake.y,
+            startRot: baseFlake.rotation,
+            startSize: Math.max(48, baseFlake.size),
+            tx,
+            ty,
+            delay: (i % 6) * 0.04
+          };
+        });
+      }
+
+      function drawBigSnowflakesConvergingIntoCard(gatherProgress, time) {
+        if (gatherProgress <= 0) return;
+
+        if (!bigFlakeGatherInitialized) {
+          initBigFlakeGatherTargets();
+          bigFlakeGatherInitialized = true;
+        }
+
+        const cx = introW / 2;
+        const cy = introH / 2;
+
+        // First 84% of window: big snowflakes gather from their current sky positions into the passcode card shape
+        // Last 16% of window: once assembled, they vanish cleanly without lingering or hitching
+        const isAssembling = gatherProgress < 0.84;
+        const assembleP = Math.min(1, gatherProgress / 0.84);
+        const vanishP = isAssembling ? 0 : Math.min(1, (gatherProgress - 0.84) / 0.16);
+
+        for (let i = 0; i < bigFlakeGatherItems.length; i++) {
+          const item = bigFlakeGatherItems[i];
+          const localP = Math.max(0, Math.min(1, (assembleP - item.delay) / (1 - item.delay)));
+          const eased = 1 - Math.pow(1 - localP, 2.8);
+
+          // Keep the original falling snowflakes moving slightly in background before they lock into gathering
+          const driftX = item.startX + (1 - eased) * Math.sin(time * 1.4 + i) * 14;
+          const driftY = item.startY + (1 - eased) * localP * 28;
+
+          let x = driftX + (item.tx - driftX) * eased;
+          let y = driftY + (item.ty - driftY) * eased;
+          let alpha = Math.min(1, localP * 3.2);
+          let currentSize = item.startSize * (1 - 0.34 * eased);
+
+          if (!isAssembling) {
+            // Once formed, snowflakes vanish cleanly outward in a quick dissolve
+            const outAngle = Math.atan2(item.ty - cy, item.tx - cx);
+            x = item.tx + Math.cos(outAngle) * (vanishP * 24);
+            y = item.ty + Math.sin(outAngle) * (vanishP * 24);
+            currentSize = Math.max(4, currentSize * (1 - vanishP * 0.85));
+            alpha = Math.max(0, 1 - vanishP * 1.2);
+          }
+
+          if (alpha > 0.015) {
+            introCtx.save();
+            introCtx.translate(x, y);
+            introCtx.rotate(item.startRot + time * (isAssembling ? 0.55 : 1.4));
+            const s = currentSize / 80;
+            introCtx.scale(s, s);
+            introCtx.globalCompositeOperation = "lighter";
+
+            for (let k = 0; k < item.flake.points.length; k++) {
+              const p = item.flake.points[k];
+              introGlowDot(p.x, p.y, p.size, "#e8f8ff", alpha * 0.94);
+            }
+            introCtx.restore();
+          }
+        }
+        introCtx.globalAlpha = 1;
+      }
+
+      function renderIntroScene(now) {
+        if (!introPlaying) return;
+        const time = (now - introStartTime) / 1000;
+        introCtx.clearRect(0, 0, introW, introH);
+
+        const starFade = time < 4.2 ? 1 : Math.max(0, 1 - (time - 4.2) / 1.1);
+        if (starFade > 0.01) {
+          for (const s of introStars) {
+            introGlowDot(s.x, s.y, s.size, "#fff4cb", starFade * (0.35 + 0.65 * Math.sin(time * 2 + s.phase) ** 2));
+          }
+        }
+
+        const duration = 6.2;
+        const progress = Math.min(time / duration, 1);
+        const scale = Math.min(introW / 500, introH / 370) * 0.95;
+        const deerW = 500 * scale;
+        const leftX = -deerW + progress * (introW + deerW);
+        const rightX = introW + deerW - progress * (introW + deerW);
+        const y = introH * 0.48;
+
+        if (time > 0.25 && time < 5.1) {
+          const deerFade = time < 4.1 ? 1 : Math.max(0, 1 - (time - 4.1) / 1.0);
+          introCtx.save();
+          introCtx.globalAlpha = deerFade;
+          drawIntroDeer(introDeerParticles[0], leftX + deerW * 0.5, y, scale, 1, time, 0);
+          drawIntroDeer(introDeerParticles[1], rightX - deerW * 0.5, y, scale, -1, time, 1);
+          introCtx.restore();
+        }
+
+        const gatherStartTime = 3.7;
+        const gatherDuration = 1.65;
+        const gatherProgress = (time - gatherStartTime) / gatherDuration;
+
+        // Before gathering starts, large & medium snowflakes fall normally alongside the reindeer
+        if (time > 1.6 && gatherProgress <= 0) {
+          for (const f of introFlakes) {
+            f.y += f.speed;
+            f.rotation += 0.002;
+            if (f.y > introH + 100) f.y = -100;
+            drawIntroFlake(f, time);
+          }
+        } else if (gatherProgress > 0 && gatherProgress < 1.05) {
+          // Keep smaller background flakes gently falling while the large snowflakes converge into the card
+          for (let idx = 0; idx < introFlakes.length; idx++) {
+            const f = introFlakes[idx];
+            if (f.size < 45) {
+              f.y += f.speed;
+              f.rotation += 0.002;
+              if (f.y > introH + 100) f.y = -100;
+              const smallFade = Math.max(0, 1 - gatherProgress * 1.4);
+              if (smallFade > 0.02) {
+                introCtx.save();
+                introCtx.globalAlpha = smallFade;
+                drawIntroFlake(f, time);
+                introCtx.restore();
+              }
+            }
+          }
+          drawBigSnowflakesConvergingIntoCard(Math.min(1, gatherProgress), time);
+        }
+
+        // Open passcode screen right as the big snowflakes finish forming the card (t >= 5.1s) so there is zero pause or hitch
+        if (time >= 5.1 && !passcodeRevealedDuringIntro) {
+          passcodeRevealedDuringIntro = true;
+          goToScreen("screen1");
+        }
+
+        const dustFade = time < 4.2 ? 0.45 : Math.max(0, 0.45 * (1 - (time - 4.2) / 1.0));
+        if (dustFade > 0.01) {
+          for (let i = 0; i < 80; i++) {
+            introGlowDot((i * 137 + time * 15) % introW, (i * 83 + time * 35) % introH, 1.2, "#e9f8ff", dustFade);
+          }
+        }
+        introCtx.globalAlpha = 1;
+
+        if (time >= gatherStartTime + gatherDuration) {
+          finishIntroAndShowPasscode();
+          return;
+        }
+
+        introAnimId = requestAnimationFrame(renderIntroScene);
+      }
+
+      function finishIntroAndShowPasscode() {
+        if (!introPlaying) return;
+        introPlaying = false;
+        if (!passcodeRevealedDuringIntro) {
+          passcodeRevealedDuringIntro = true;
+          goToScreen("screen1");
+        }
+        stopIntroAnimation();
+      }
+
+      function playIntroSequenceThenPasscode() {
+        Object.values(screens).forEach((el) => el.classList.remove("active"));
+        showButterflies = false;
+        stopTreeAnimation();
+        replayBtn.classList.add("hidden");
+        replayBtn.classList.remove("flex");
+        resetPinInput();
+
+        if (introAnimId) {
+          cancelAnimationFrame(introAnimId);
+          introAnimId = null;
+        }
+        introPlaying = true;
+        passcodeRevealedDuringIntro = false;
+        bigFlakeGatherInitialized = false;
+        bigFlakeGatherItems = [];
+        introCanvas.classList.remove("hidden", "fade-out");
+        resizeIntroCanvas();
+        introStartTime = performance.now();
+        introAnimId = requestAnimationFrame(renderIntroScene);
+      }
+
+      function stopIntroAnimation() {
+        introPlaying = false;
+        if (introAnimId) {
+          cancelAnimationFrame(introAnimId);
+          introAnimId = null;
+        }
+        introCanvas.classList.add("hidden");
+        introCanvas.classList.remove("fade-out");
+      }
+
+      introCanvas.addEventListener("click", () => {
+        musicBox.start();
+        finishIntroAndShowPasscode();
+      });
+
+      window.addEventListener("resize", () => {
+        if (introPlaying) {
+          resizeIntroCanvas();
+        }
+      });
+
+      initBackgroundElements();
+      animateBackground();
+      playIntroSequenceThenPasscode();
+
+    })();
+  </script>
+</body>
+</html>
